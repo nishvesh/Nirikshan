@@ -56,6 +56,36 @@ db.exec(`
     evidence TEXT,
     created_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS monitoring (
+    session_id TEXT PRIMARY KEY REFERENCES sessions(id),
+    started_at TEXT NOT NULL,
+    project TEXT NOT NULL,
+    stop_requested INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE TABLE IF NOT EXISTS scan_evidence (
+    session_id TEXT NOT NULL REFERENCES sessions(id),
+    ref TEXT NOT NULL,
+    at TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    PRIMARY KEY(session_id,ref)
+  );
+  CREATE TABLE IF NOT EXISTS gate_reviews (
+    session_id TEXT NOT NULL REFERENCES sessions(id),
+    ref TEXT NOT NULL,
+    epoch TEXT NOT NULL,
+    at TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    PRIMARY KEY(session_id,ref,epoch),
+    FOREIGN KEY(session_id,ref) REFERENCES scan_evidence(session_id,ref)
+  );
+  CREATE TABLE IF NOT EXISTS scans (
+    session_id TEXT NOT NULL REFERENCES sessions(id),
+    epoch TEXT NOT NULL,
+    base TEXT NOT NULL,
+    cycle_id TEXT UNIQUE,
+    completed_at TEXT,
+    PRIMARY KEY(session_id,epoch)
+  );
   CREATE TABLE IF NOT EXISTS pull_requests (
     id TEXT PRIMARY KEY,
     session_id TEXT,
