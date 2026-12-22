@@ -87,6 +87,25 @@ app.post('/api/sessions', (req, res) => {
   res.status(201).json({ id, title: parsed.data.title, repository: parsed.data.repository, status: 'running' })
 })
 
+app.delete('/api/sessions/:id', (req, res) => {
+  const deleteSession = db.transaction((sessionId: string) => {
+    const session = db.prepare('SELECT id FROM sessions WHERE id=?').get(sessionId)
+    if (!session) return 'missing'
+    const activeTask = db.prepare("SELECT id FROM tasks WHERE session_id=? AND status='running' LIMIT 1").get(sessionId)
+    if (activeTask) return 'active'
+
+    db.prepare('DELETE FROM tasks WHERE session_id=?').run(sessionId)
+    db.prepare('DELETE FROM events WHERE session_id=?').run(sessionId)
+    db.prepare('DELETE FROM pull_requests WHERE session_id=?').run(sessionId)
+    db.prepare('DELETE FROM sessions WHERE id=?').run(sessionId)
+    return 'deleted'
+  })
+  const result = deleteSession(req.params.id)
+  if (result === 'missing') return res.status(404).json({ error: 'Session not found' })
+  if (result === 'active') return res.status(409).json({ error: 'Cannot delete a session while one of its tasks is running.' })
+  res.status(204).end()
+})
+
 app.get('/api/sessions/:id/events', (req, res) => {
   res.json(row('SELECT * FROM events WHERE session_id=? ORDER BY created_at ASC', [req.params.id]))
 })

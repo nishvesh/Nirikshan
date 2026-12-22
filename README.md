@@ -2,6 +2,10 @@
 
 Nirikshan is an autonomous repository-maintenance workspace with a React UI, Express API, SQLite persistence, and adapter surfaces for GitHub, SonarQube Cloud, Tirion, and Future AGI Omega.
 
+## Frontend experience
+
+The site opens with an animated project introduction covering repository signals, the four-agent workflow, safety boundaries, integrations, and FAQs. Use **Get started** to enter the light sage-and-coral workspace, with overview, agent control, issue queue, repositories, recovery, and print-based reports. The chevron control expands or collapses the sidebar; session history is searchable with **Ctrl/⌘ K** and sessions can be deleted after confirmation (active tasks must finish first). The layouts adapt for mobile devices. Sign-in, GitHub authentication, and sign-out remain frontend previews until authentication is connected.
+
 ## Run locally
 
 ```bash
@@ -11,6 +15,10 @@ npm run server
 ```
 
 Open `http://localhost:5173`. The API listens on `http://127.0.0.1:3001`.
+
+## Temporary ngrok preview
+
+To share the frontend preview, set `NGROK_HOST` to the hostname shown by ngrok (without the scheme), start Vite with `npm run dev -- --host 127.0.0.1`, and run `ngrok http 5173`. This allowlists only that hostname. The backend API is unauthenticated, so do not expose or proxy it publicly.
 
 ## Environment
 
