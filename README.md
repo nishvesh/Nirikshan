@@ -16,9 +16,9 @@ npm run server
 
 Open `http://localhost:5173`. The API listens on `http://127.0.0.1:3001`.
 
-## Temporary ngrok preview
+## ngrok frontend preview
 
-To share the frontend preview, set `NGROK_HOST` to the hostname shown by ngrok (without the scheme), start Vite with `npm run dev -- --host 127.0.0.1`, and run `ngrok http 5173`. This allowlists only that hostname. The backend API is unauthenticated, so do not expose or proxy it publicly.
+For a frontend-only public preview, run Vite with `NGROK_FRONTEND_ONLY=1` and `NGROK_HOST=<exact-ngrok-hostname>`, then forward the Vite port with `ngrok http 5173`. This disables the `/api` proxy and only allows the specified ngrok hostname; the workspace backend features will not be available through that preview. Share the public URL only with intended viewers.
 
 ## Environment
 

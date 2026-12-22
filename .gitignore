@@ -11,13 +11,26 @@ node_modules
 dist
 dist-ssr
 *.local
+
+# Local environment and secrets
 .env
 .env.*
 !.env.example
 
-# Local-only notes, database snapshots, and archived assets
+# Local data and private notes
 /local-only/
 /data/*.db*
+/conversation.md
+*.sqlite
+*.sqlite3
+
+# Generated test and tool output
+coverage/
+playwright-report/
+test-results/
+.vite/
+.vitest/
+*.tsbuildinfo
 
 # Editor directories and files
 .vscode/*
