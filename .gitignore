@@ -11,6 +11,13 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+
+# Local-only notes, database snapshots, and archived assets
+/local-only/
+/data/*.db*
 
 # Editor directories and files
 .vscode/*
