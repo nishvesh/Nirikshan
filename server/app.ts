@@ -65,7 +65,7 @@ app.get('/api/agents', (req, res) => {
     const events = row<any>('SELECT * FROM events WHERE agent_id=? AND session_id=? ORDER BY id DESC LIMIT 8', [id, session])
     const start = events.find(e => e.type === 'agent.started' || e.type === 'monitor.started')
     const end = events.find(e => ['agent.completed', 'agent.failed', 'crew.handoff', 'monitor.failed'].includes(e.type))
-    const elapsed = start && end ? Date.parse(end.created_at) - Date.parse(start.created_at) : NaN
+    const elapsed = start && end ? Date.parse(end.created_at) - Date.parse(start.created_at) : Number.NaN
     return {
       id,
       name: names[id],

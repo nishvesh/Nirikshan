@@ -266,7 +266,7 @@ function Workspace({ onExit }: { onExit: () => void }) {
               void submit('login', secret)
             }}>
               <label>Operator secret<input type="password" name="secret" autoComplete="current-password" autoFocus required /></label>
-              <button className="auth-submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}<ArrowRight size={16}/></button>
+              <button type="submit" className="auth-submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}<ArrowRight size={16}/></button>
             </form>
             {error && <div className="auth-notice" role="alert">{error}</div>}
             <small className="auth-footnote"><Check size={13}/>Local operator access only. Do not enter a GitHub token.</small>
@@ -287,7 +287,7 @@ function Workspace({ onExit }: { onExit: () => void }) {
         <button className="new-session" disabled={busy} onClick={startSession} aria-label="New session" title="New session"><span>＋</span><b>New session</b></button>
         {searchOpen ? <div className="session-search-active">
           <Search size={14}/>
-          <input autoFocus value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => {
+          <input ref={focusSearchInput} value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => {
             if (event.key === 'Enter' && matches[0]) openSession(matches[0].id)
           }} aria-label="Search sessions" placeholder="Search sessions" />
           <button onClick={() => { setSearchOpen(false); setQuery('') }} aria-label="Close session search"><X size={14}/></button>
@@ -565,3 +565,7 @@ function Empty({ title, text }: { title: string; text: string }) {
 }
 
 export default App
+
+function focusSearchInput(node: HTMLInputElement | null) {
+  node?.focus()
+}
