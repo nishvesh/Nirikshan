@@ -16,6 +16,8 @@
     "coverage": "vitest run --coverage",
     "worker": "node server/worker.ts",
     "maintenance:once": "node scripts/maintenance-once.ts",
+    "maintenance:continuous": "node scripts/maintenance-continuous.ts",
+    "maintenance:trial": "node scripts/maintenance-trial.ts",
     "proof:tirion": "node scripts/smoke-tirion.ts"
   },
   "dependencies": {

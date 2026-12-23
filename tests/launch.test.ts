@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 const maintenanceMonitor = vi.hoisted(() => vi.fn())
 vi.mock('../server/omega/maintenance.ts', () => ({ maintenanceMonitor }))
 
-import { launchOnce } from '../server/omega/launch.ts'
+import { authorizeContinuous, authorizeTrial, launchContinuous, launchOnce, runUntilStopped } from '../server/omega/launch.ts'
 
 const session = '4f408400-6be3-4b47-9cde-9f7669f1be0e'
 const base = 'a'.repeat(40)
@@ -21,6 +21,71 @@ const args = ['--authorize-lab-draft', session, base, '--confirmed-free-tier']
 afterEach(() => {
   vi.unstubAllEnvs()
   vi.clearAllMocks()
+})
+
+describe('continuous authorization', () => {
+  it('requires writes to remain disabled for the separate read-only trial authorization', () => {
+    const trialEnv = { ...env, AUTONOMOUS_WRITES_ENABLED: 'false' }
+    expect(authorizeTrial(['--authorize-lab-monitor-trial', session, base, '--confirmed-read-only'], trialEnv))
+      .toMatchObject({ session, approvedBase: base })
+    expect(() => authorizeTrial(['--authorize-lab-monitor-trial', session, base, '--confirmed-read-only'], env))
+      .toThrow('trial-authorization-denied')
+  })
+
+  it('dispatches the durable worker repeatedly until a stop signal is observed', async () => {
+    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value)
+    const controller = new AbortController()
+    const wake = vi.fn(async () => {
+      controller.abort()
+      return { status: 'completed', next: Date.now() }
+    })
+    maintenanceMonitor.mockReturnValue({ wake, stopping: () => false, pause: vi.fn() })
+    await expect(launchContinuous({} as never,
+      ['--authorize-continuous-lab-draft', session, base, '--confirmed-free-tier'], controller.signal))
+      .resolves.toEqual({ session, status: 'stopped' })
+    expect(wake).toHaveBeenCalledOnce()
+    expect(maintenanceMonitor).toHaveBeenCalledWith(expect.objectContaining({
+      continuous: true, session, approvedBase: base,
+    }))
+  })
+
+  it('checks persisted stop state during waits in chunks no longer than five seconds', async () => {
+    vi.useFakeTimers()
+    try {
+      const wake = vi.fn().mockResolvedValueOnce({ status: 'completed', next: Date.now() + 12_000 })
+        .mockResolvedValueOnce({ status: 'stopped', next: Date.now() })
+      const stopping = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(false).mockReturnValueOnce(true)
+      const run = runUntilStopped({ wake, stopping, pause: vi.fn() }, new AbortController().signal)
+      await vi.advanceTimersByTimeAsync(10_000)
+      await expect(run).resolves.toBe('stopped')
+      expect(stopping).toHaveBeenCalledTimes(3)
+      expect(wake).toHaveBeenCalledTimes(2)
+    } finally { vi.useRealTimers() }
+  })
+
+  it('persists a pause and removes its abort listener when interrupted during a wait', async () => {
+    vi.useFakeTimers()
+    try {
+      const controller = new AbortController()
+      const wake = vi.fn().mockResolvedValue({ status: 'completed', next: Date.now() + 60_000 })
+      const pause = vi.fn()
+      const remove = vi.spyOn(controller.signal, 'removeEventListener')
+      const run = runUntilStopped({ wake, stopping: () => false, pause }, controller.signal)
+      await vi.advanceTimersByTimeAsync(0)
+      controller.abort()
+      await expect(run).resolves.toBe('stopped')
+      expect(pause).toHaveBeenCalledOnce()
+      expect(remove).toHaveBeenCalledWith('abort', expect.any(Function))
+      expect(wake).toHaveBeenCalledOnce()
+    } finally { vi.useRealTimers() }
+  })
+
+  it('requires the dedicated command and binds session/base to the same exact lab preflight', () => {
+    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value)
+    expect(authorizeContinuous(['--authorize-continuous-lab-draft', session, base, '--confirmed-free-tier']))
+      .toMatchObject({ session, approvedBase: base, continuous: true })
+    expect(() => authorizeContinuous(args)).toThrow('continuous-authorization-denied')
+  })
 })
 
 describe('one-shot launch orchestration', () => {

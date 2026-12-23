@@ -73,6 +73,15 @@ describe('read-only Tirion proof', () => {
     expect(args[args.indexOf('--deny-tool') + 1]).toBe('*')
     expect(args).not.toContain('--resume-existing')
     expect(proofArgs(dir, 'nir-test', true)).toContain('--resume-existing')
+    const lunaArgs = proofArgs(dir, 'nir-test', false, 'gpt-6-luna')
+    expect(lunaArgs[lunaArgs.indexOf('--build-base-model') + 1]).toBe('gpt-6-luna')
+    expect(() => proofArgs(dir, 'nir-test', false, 'unapproved-model')).toThrow('unapproved-model')
+  })
+
+  it('accepts only the exact Luna subscription model receipt when continuous mode selects Luna', () => {
+    const luna = { ...result, effective_model: 'gpt-6-luna' }
+    expect(proofResult(JSON.stringify(luna), 'nir-test', 'challenge', undefined, 'gpt-6-luna').model).toBe('gpt-6-luna')
+    expect(() => proofResult(JSON.stringify(result), 'nir-test', 'challenge', undefined, 'gpt-6-luna')).toThrow('effective_model')
   })
 
   it('returns only sanitized receipt fields', () => {

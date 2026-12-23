@@ -1,4 +1,5 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import Database from 'better-sqlite3'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -6,6 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SqliteDurableRunStore } from '@future-agi/omega-core'
 import { tick, durationMs, intervalMs, TransientReadError } from '../server/omega/scheduler.ts'
 import { monitor } from '../server/omega/monitor.ts'
+import { assertSessionRepairClaim, claimSessionRepair } from '../server/omega/repair-claim.ts'
+import { unresolvedWorkflowIdentity } from '../server/omega/workflow.ts'
 import { brief, refreshReviews } from '../server/reports/brief.ts'
 import { analysis, head, issue, target } from './fixture-crew.ts'
 
@@ -97,6 +100,71 @@ describe('native Omega scheduling, simulated clock only', () => {
       expect(events.at(-1).type).toBe('monitor.stopped')
     } finally { db.close() }
   })
+  it('runs three consecutive continuous maintenance cycles at the ten-minute fake-clock cadence', async () => {
+    vi.resetModules()
+    vi.stubEnv('DATABASE_PATH', ':memory:')
+    const { db } = await import('../server/db.ts')
+    const { night, clock } = setup()
+    const discover = vi.fn(async () => [])
+    const options = { ...night, ...target, database: db, runsDir: join(night.stateDir, 'runs'),
+      resolve: async () => target, discover, authorization: { base: target.base, ruleset: 30220912, continuous: true },
+      maintenance: async () => ({ tirion: vi.fn(), validate: vi.fn(), draft: vi.fn(),
+        analysis: vi.fn(), currentHead: vi.fn() }) }
+    db.prepare("INSERT INTO sessions VALUES(?, 'continuous fixture', ?, 'pending','now',NULL,'now')").run(night.id, target.repository)
+    try {
+      const worker = monitor(options)
+      for (let cycle = 0; cycle < 3; cycle++) {
+        expect((await worker.wake()).status).toBe('completed')
+        if (cycle < 2) {
+          clock.at += intervalMs
+          expect(clock.at - night.started).toBe((cycle + 1) * 10 * 60_000)
+        }
+      }
+      expect(discover).toHaveBeenCalledTimes(3)
+      expect(db.prepare('SELECT count(*) AS n FROM scans WHERE session_id=?').get(night.id)).toEqual({ n: 3 })
+      expect(db.prepare('SELECT status FROM sessions WHERE id=?').get(night.id)).toEqual({ status: 'monitoring' })
+      expect(db.prepare("SELECT count(*) AS n FROM events WHERE session_id=? AND type='monitor.stopped'").get(night.id)).toEqual({ n: 0 })
+    } finally { db.close() }
+  })
+
+  it('rejects a different repair task or epoch at the continuous capability boundary', () => {
+    const claim = { epoch: 'epoch-1', task: 'task-a' }
+    expect(() => assertSessionRepairClaim(claim, 'epoch-1', 'task-a')).not.toThrow()
+    expect(() => assertSessionRepairClaim(claim, 'epoch-1', 'task-b')).toThrow('continuous-repair-claim-mismatch')
+    expect(() => assertSessionRepairClaim(claim, 'epoch-2', 'task-a')).toThrow('continuous-repair-claim-mismatch')
+  })
+
+  it('does not resume an incomplete workflow under a different graph identity', () => {
+    expect(unresolvedWorkflowIdentity('maintenance-id', [{ id: 'cycle-id', status: 'waiting' }]))
+      .toEqual({ id: 'cycle-id', status: 'waiting' })
+    expect(unresolvedWorkflowIdentity('cycle-id', [{ id: 'cycle-id', status: 'waiting' }])).toBeUndefined()
+  })
+
+  it('persists exactly one repair task claim across cycles and process restarts', async () => {
+    const { night } = setup()
+    const claimPath = join(night.stateDir, 'claim-store.db')
+    let db = new Database(claimPath)
+    try {
+      expect(claimSessionRepair(db, night.id, 'epoch-1', 'task-a')).toBe(true)
+      expect(claimSessionRepair(db, night.id, 'epoch-2', 'task-b')).toBe(false)
+      expect(claimSessionRepair(db, night.id, 'epoch-1', 'task-c')).toBe(false)
+      db.close()
+      db = new Database(claimPath)
+      expect(claimSessionRepair(db, night.id, 'epoch-1', 'task-a')).toBe(true)
+      expect(db.prepare('SELECT epoch,task FROM session_repair_claims WHERE session_id=?').get(night.id))
+        .toEqual({ epoch: 'epoch-1', task: 'task-a' })
+    } finally { db.close() }
+  })
+
+  it('keeps a trial window shorter than the normal 390-minute scheduler duration', async () => {
+    const { night, clock } = setup()
+    const short = 30 * 60_000
+    expect((await tick({ ...night, windowMs: short })).status).toBe('completed')
+    clock.at += short
+    expect((await tick({ ...night, windowMs: short })).status).toBe('stopped')
+    expect(night.execute).toHaveBeenCalledOnce()
+  })
+
   it('runs the scheduled maintenance path with offline capabilities, preserving reviews and refusing mode changes', async () => {
     vi.resetModules()
     vi.stubEnv('DATABASE_PATH', ':memory:')

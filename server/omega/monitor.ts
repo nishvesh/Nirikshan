@@ -10,6 +10,7 @@ import { runCycle } from './workflow.ts'
 import { brief, refreshReviews, saveScan } from '../reports/brief.ts'
 import { saveBrief } from '../reports/render.ts'
 import { tick, TransientReadError } from './scheduler.ts'
+import { assertSessionRepairClaim, claimSessionRepair } from './repair-claim.ts'
 
 interface MonitorOptions {
   database: Database.Database
@@ -23,7 +24,9 @@ interface MonitorOptions {
   discover(target: Target): Promise<Issue[]>
   maintenance?(target: Target): Promise<Omit<CrewPorts, 'discover'>>
   provider?: ModelProvider
-  authorization?: { base: string; ruleset: number }
+  authorization?: { base: string; ruleset: number; continuous?: boolean; trial?: boolean }
+  windowMs?: number
+  now?: () => number
 }
 
 function denied(): never { throw new Error('monitor-is-read-only') }
@@ -40,7 +43,8 @@ async function read<T>(fetch: () => Promise<T>) {
 export function monitor(options: MonitorOptions) {
   const { database: db, project, repository, signal, runsDir, stateDir } = options
   const id = z.uuid().parse(options.id)
-  const now = () => new Date().toISOString()
+  const clock = options.now ?? Date.now
+  const now = () => new Date(clock()).toISOString()
   const session = db.prepare('SELECT repository,status FROM sessions WHERE id=?').get(id) as {repository:string;status:string} | undefined
   if (!session || session.repository !== repository || !['pending', 'monitoring', 'paused'].includes(session.status)) {
     throw new Error('unauthorized-session')
@@ -53,7 +57,8 @@ export function monitor(options: MonitorOptions) {
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   const mode = options.maintenance ? 'maintenance' : 'monitor'
   db.exec(`CREATE TABLE IF NOT EXISTS session_modes(session_id TEXT PRIMARY KEY REFERENCES sessions(id), mode TEXT NOT NULL)`)
-  const binding = options.authorization ? `once:${options.authorization.base}:${options.authorization.ruleset}` : mode
+  const authMode = options.authorization?.continuous ? 'continuous' : options.authorization?.trial ? 'trial' : 'once'
+  const binding = options.authorization ? `${authMode}:${options.authorization.base}:${options.authorization.ruleset}` : mode
   db.prepare('INSERT INTO session_modes VALUES(?,?) ON CONFLICT DO NOTHING').run(id, binding)
   if (!db.prepare('SELECT 1 FROM session_modes WHERE session_id=? AND mode=?').get(id, binding)) throw new Error('session-mode-changed')
   const update = db.prepare('UPDATE sessions SET status=?,ended_at=? WHERE id=?')
@@ -97,14 +102,52 @@ export function monitor(options: MonitorOptions) {
       db.exec(`CREATE TABLE IF NOT EXISTS cycle_dispatch(session_id TEXT, epoch TEXT, use_model INTEGER NOT NULL,
         PRIMARY KEY(session_id,epoch))`)
       const operations = ledger(db, identity('dispatch', id, epoch))
-      const needed = prioritize(target, observations).some(f => f.eligible && !operations.started(identity('tirion', f.task)))
+      const dispatchFinding = prioritize(target, observations).find(f => f.eligible && !operations.started(identity('tirion', f.task)))
+      const needed = !!dispatchFinding
       db.prepare('INSERT INTO cycle_dispatch VALUES(?,?,?) ON CONFLICT DO NOTHING').run(id, epoch, Number(needed))
-      if (db.prepare('SELECT 1 FROM cycle_dispatch WHERE session_id=? AND epoch=? AND use_model=1').get(id, epoch)) {
+      if (dispatchFinding) claimSessionRepair(db, id, epoch, dispatchFinding.task)
+      db.exec(`CREATE TABLE IF NOT EXISTS session_repair_claims(session_id TEXT PRIMARY KEY, epoch TEXT NOT NULL, task TEXT NOT NULL)`)
+      const sessionClaim = db.prepare('SELECT epoch,task FROM session_repair_claims WHERE session_id=?').get(id) as {epoch:string;task:string} | undefined
+      const budget = db.prepare(`SELECT count(*) AS calls, count(input_tokens) AS accounted FROM gemini_calls WHERE session=?`).get(id) as
+        {calls:number;accounted:number} | undefined
+      const budgetAvailable = !budget || (budget.calls === budget.accounted && budget.calls < 4)
+      if (sessionClaim?.epoch === epoch && sessionClaim.task === dispatchFinding?.task && budgetAvailable &&
+          db.prepare('SELECT 1 FROM cycle_dispatch WHERE session_id=? AND epoch=? AND use_model=1').get(id, epoch)) {
         provider = options.provider
+      } else if (authMode === 'continuous' && sessionClaim?.epoch === epoch && dispatchFinding) {
+        db.prepare('INSERT INTO events(session_id,agent_id,type,message,metadata,created_at) VALUES(?,?,?,?,?,?)')
+          .run(id, 'repair', 'monitor.unresolved', 'Continuous repair recovery blocked; no model call dispatched',
+            JSON.stringify({ epoch, task: sessionClaim.task, reason: 'claim-or-budget-mismatch' }), now())
+        throw new Error('continuous-repair-recovery-blocked')
       }
     }
-    const result = await runCycle({ database: db, stateDir, runsDir, epoch, target, provider,
-      maintenance: !!options.maintenance && (!options.provider || !!provider), ports: { ...ports, discover: async () => observations } })
+    if (authMode === 'continuous') db.exec(`CREATE TABLE IF NOT EXISTS session_repair_claims(session_id TEXT PRIMARY KEY, epoch TEXT NOT NULL, task TEXT NOT NULL)`)
+    const sessionClaim = authMode === 'continuous'
+      ? db.prepare('SELECT epoch,task FROM session_repair_claims WHERE session_id=?').get(id) as {epoch:string;task:string} | undefined
+      : undefined
+    const guardedPorts = authMode === 'continuous' ? { ...ports, async tirion(
+      item: Parameters<CrewPorts['tirion']>[0], alias: string, recover: boolean) {
+      const persisted = db.prepare('SELECT epoch,task FROM session_repair_claims WHERE session_id=?').get(id) as
+        {epoch:string;task:string} | undefined
+      assertSessionRepairClaim(persisted, epoch, item.task)
+      assertSessionRepairClaim(sessionClaim, epoch, item.task)
+      if (stopping() || signal.aborted) throw new Error('stopped')
+      return ports.tirion(item, alias, recover)
+    } } : ports
+    let result: Awaited<ReturnType<typeof runCycle>>
+    try {
+      result = await runCycle({ database: db, stateDir, runsDir, epoch, target, provider,
+        maintenance: !!options.maintenance && (!options.provider || !!provider),
+        continuous: authMode === 'continuous', ports: { ...guardedPorts, discover: async () => observations } })
+    } catch (error) {
+      if (authMode === 'continuous' && error instanceof Error &&
+          ['continuous-workflow-recovery-blocked', 'continuous-repair-claim-mismatch'].includes(error.message)) {
+        db.prepare('INSERT INTO events(session_id,agent_id,type,message,metadata,created_at) VALUES(?,?,?,?,?,?)')
+          .run(id, 'system', 'monitor.unresolved', 'Continuous workflow recovery blocked; prior identity and repair claim retained',
+            JSON.stringify({ epoch, reason: error.message }), now())
+      }
+      throw error
+    }
     const cycle = ledger(db, result.id)
     const queue = prioritize(target, cycle.get('scout', issueSchema.array()))
     db.transaction(() => {
@@ -131,14 +174,15 @@ export function monitor(options: MonitorOptions) {
   return { stopping, async wake() {
     if (stopping()) return finish()
     update.run('monitoring', null, id)
-    const result = await tick({ id, started, signal, stateDir, execute, record, singleCycle: !!options.authorization })
+    const result = await tick({ id, started, signal, stateDir, execute, record, windowMs: options.windowMs, now: options.now,
+      singleCycle: !!options.authorization && authMode === 'once' })
     if (options.authorization && result.status === 'backoff') update.run('paused', null, id)
     if (stopping()) return finish()
     if (signal.aborted && result.status !== 'blocked') {
       pause()
       return { status: 'stopped', next: Date.now() }
     } else {
-      if (options.authorization && result.status === 'completed') {
+      if (options.authorization && authMode === 'once' && result.status === 'completed') {
         update.run('stopped', now(), id)
         record('stopped', 'single-cycle', 0)
       } else if (result.status === 'stopped' || result.status === 'blocked') {

@@ -26,7 +26,12 @@ interface Cycle {
   ports: CrewPorts
   provider?: ModelProvider // omitted for deterministic native tool steps
   maintenance?: boolean // explicit opt-in; ordinary tool cycles are read-only
+  continuous?: boolean
   afterHandoff?: (role: Role) => void
+}
+
+export function unresolvedWorkflowIdentity(requested: string, candidates: Array<{id:string;status:string}>) {
+  return candidates.find(run => run.id !== requested && run.status !== 'succeeded')
 }
 
 export async function runCycle(options: Cycle) {
@@ -68,8 +73,20 @@ export async function runCycle(options: Cycle) {
     const memory = createMemorySqliteEventStore({ databasePath: join(stateDir, 'memory.db') })
     close.push(() => memory.close?.())
     const log = createMemoryEventLog({ eventStore: memory, strictLoad: true })
-    const existing = await store.get(id)
     const input = { sessionId: id, input: { cycle: id, base: target.base, repository: target.repository } }
+    const existing = await store.get(id)
+    if (options.continuous) {
+      const modes = ['cycle-v1', 'maintenance-v1', 'monitor-v1']
+      const candidates = (await Promise.all(modes.map(mode => store.get(identity(mode, target.repositoryId, target.project, target.branch, epoch)))))
+        .filter((run): run is NonNullable<typeof run> => !!run)
+      const unresolved = unresolvedWorkflowIdentity(id, candidates)
+      if (unresolved) throw new Error('continuous-workflow-recovery-blocked')
+      const completedElsewhere = candidates.find(run => run.id !== id && run.status === 'succeeded')
+      if (completedElsewhere) {
+        flush()
+        return { id: completedElsewhere.id, report: ledger(database, completedElsewhere.id).get('analyst', summary), recovery: 'already-complete' }
+      }
+    }
     if (existing && JSON.stringify(existing.input.input) !== JSON.stringify(input.input)) throw new Error('revision-changed')
     if (existing?.status === 'succeeded') {
       flush()
