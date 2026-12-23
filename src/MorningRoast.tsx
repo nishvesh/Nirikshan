@@ -248,7 +248,7 @@ export default function MorningRoast({ evidence, repository, onClose }: Props) {
       }}
     >
       <div className="roast-stage">
-        <audio aria-hidden="true" ref={audio} src="/roast-impact.wav" preload="none" />
+        <audio ref={audio} src="/roast-impact.wav" preload="none" />
 
         <header className="roast-top">
           <div className="roast-brand">
