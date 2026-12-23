@@ -1,10 +1,11 @@
 import { z } from 'zod'
 
-const model = 'gpt-6.3-astra'
+const defaultModel = 'gpt-6.3-astra'
 export const limits = { requests: 1, outputTokens: 256, seconds: 45 } as const
 
 // No tools: both the transport proof and the line-proposal adapter pass only data over stdin.
-export function proofArgs(workspace: string, session: string, resume: boolean) {
+export function proofArgs(workspace: string, session: string, resume: boolean, model = defaultModel) {
+  if (model !== defaultModel && model !== 'gpt-6-luna') throw new ProofError('unapproved-model')
   return [
     '--in-process', '--cd', workspace, '--prompt', '-', '--format', 'result-json',
     '--session-id', session, ...(resume ? ['--resume-existing'] : []),
@@ -16,7 +17,7 @@ export function proofArgs(workspace: string, session: string, resume: boolean) {
   ]
 }
 
-const success = z.object({
+function resultSchema(model: string) { return z.object({
   schema_version: z.literal(1), session_id: z.string().regex(/^sess_[0-9a-f]{4,64}$/), final_text: z.string(),
   exit_code: z.literal(0), exit_classification: z.literal('success'),
   outcome: z.object({ status: z.literal('completed') }),
@@ -33,7 +34,7 @@ const success = z.object({
     turn: z.object({ provider_request_attempts: z.literal(1), input_tokens: z.int().nonnegative(),
       output_tokens: z.int().positive().max(limits.outputTokens) }),
   }),
-})
+}) }
 
 const supervised = z.object({
   status: z.literal('succeeded'), exitCode: z.literal(0), stdout: z.string(),
@@ -52,9 +53,9 @@ export function unwrapOmega(value: unknown) {
   return result.data.stdout
 }
 
-export function restrictedResult(stdout: string, alias: string, expectedSession?: string) {
+export function restrictedResult(stdout: string, alias: string, expectedSession?: string, model = defaultModel) {
   const raw = parseJson(stdout)
-  const result = success.safeParse(raw)
+  const result = resultSchema(model).safeParse(raw)
   if (!result.success) {
     // Only schema-owned field paths and numeric usage, never the offending string values.
     const paths = result.error.issues.map(issue => issue.path.join('.')).slice(0, 8)
@@ -75,8 +76,8 @@ export function restrictedResult(stdout: string, alias: string, expectedSession?
   return { receipt, text: data.final_text.trim() }
 }
 
-export function proofResult(stdout: string, alias: string, challenge: string, expectedSession?: string) {
-  const { receipt, text } = restrictedResult(stdout, alias, expectedSession)
+export function proofResult(stdout: string, alias: string, challenge: string, expectedSession?: string, model = defaultModel) {
+  const { receipt, text } = restrictedResult(stdout, alias, expectedSession, model)
   if (text !== challenge) throw new ProofError('challenge-mismatch')
   return receipt
 }

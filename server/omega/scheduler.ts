@@ -7,6 +7,7 @@ import { identity } from '../domain/maintenance.ts'
 
 export const intervalMs = 10 * 60_000
 export const durationMs = 390 * 60_000
+export const trialWindowMs = 30 * 60_000
 const scout = agent({ name: 'Scout', instructions: 'Queue the authorized monitoring workflow.', tools: [] })
 
 export class TransientReadError extends Error {}
@@ -16,6 +17,7 @@ export interface Night {
   stateDir: string
   now?: () => number
   singleCycle?: boolean
+  windowMs?: number
   signal: AbortSignal
   execute(epoch: string): Promise<string>
   record(kind: string, epoch: string, attempt: number, cycle?: string): void
@@ -26,7 +28,9 @@ export interface Night {
 export async function tick(night: Night) {
   const now = night.now ?? Date.now
   const at = now()
-  const end = night.started + durationMs
+  const window = night.windowMs ?? durationMs
+  if (!Number.isSafeInteger(window) || window < 1 || window > durationMs) throw new Error('invalid-window')
+  const end = night.started + window
   if (!Number.isSafeInteger(night.started) || at < night.started) throw new Error('invalid-clock')
   if (night.signal.aborted || at >= end) return { status: 'stopped', next: end }
   mkdirSync(night.stateDir, { recursive: true, mode: 0o700 })

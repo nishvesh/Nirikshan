@@ -14,6 +14,7 @@ interface ApprovedHost extends Omit<LabHost, 'stopped'> {
   freeTierGeminiKey: string
   runsDir: string
   signal: AbortSignal
+  continuous?: boolean
 }
 
 export function maintenanceMonitor(host: ApprovedHost) {
@@ -29,7 +30,7 @@ export function maintenanceMonitor(host: ApprovedHost) {
   }
   const provider = boundedGemini(database, id, process.env.OMEGA_MODEL ?? '', host.freeTierGeminiKey)
   return monitor({ ...target, id, database, stateDir, runsDir, signal, provider,
-    authorization: { base: host.approvedBase, ruleset: labRuleset },
+    authorization: { base: host.approvedBase, ruleset: labRuleset, continuous: !!host.continuous },
     async resolve() {
       const current = await resolveTarget(host.reader)
       if (current.base !== host.approvedBase) throw new Error('unapproved-revision')
@@ -41,6 +42,7 @@ export function maintenanceMonitor(host: ApprovedHost) {
       return scan.issues
     },
     maintenance: current => labPorts({ reader: host.reader, publisher: host.publisher, session: id,
-      inputReviewLimit: host.inputReviewLimit, stateDir, database, stopped }, current),
+      inputReviewLimit: host.inputReviewLimit, model: host.continuous ? 'gpt-6-luna' : undefined,
+      stateDir, database, stopped }, current),
   })
 }

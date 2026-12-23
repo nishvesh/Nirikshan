@@ -49,6 +49,7 @@ export interface LabHost {
   session: string
   stateDir: string
   inputReviewLimit: number
+  model?: 'gpt-6-luna'
   stopped(): boolean
 }
 
@@ -67,7 +68,7 @@ export async function labPorts(host: LabHost, target: Target): Promise<Omit<Crew
     if (git(root, ['rev-parse', 'FETCH_HEAD']).trim() !== target.base) throw new Error('base-mismatch')
     prepared = true
   }
-  const repair = lineRepair(database, session, target, root, inputReviewLimit)
+  const repair = lineRepair(database, session, target, root, inputReviewLimit, undefined, host.model ?? 'gpt-6.3-astra')
   let validated: string | undefined
   return {
     async tirion(item, alias, recover) {
