@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { decision, prioritize, targetSchema } from '../server/domain/maintenance.ts'
 import { boundedGemini } from '../server/omega/provider.ts'
 import { ledger } from '../server/persistence/ledger.ts'
+import { runCycle } from '../server/omega/workflow.ts'
 import { analysis, fixture, head, issue, target } from './fixture-crew.ts'
 
 const dirs: string[] = []
@@ -96,6 +97,21 @@ describe('Omega workflow with offline service fixtures', () => {
     const later = await fixture(dir, undefined, {}, 'fixture-2')
     expect(later.report.attempts).toBe(0)
   })
+  it('recovers a completed epoch across a different graph identity without replaying tools', async () => {
+    const dir = temp()
+    const database = new Database(':memory:')
+    const ports = { discover: vi.fn(async () => []), tirion: vi.fn(), validate: vi.fn(), draft: vi.fn(),
+      analysis: vi.fn(), currentHead: vi.fn() }
+    const first = await runCycle({ stateDir: dir, runsDir: join(dir, 'runs'), database,
+      epoch: 'cross-graph-recovery', target, ports })
+    const recovered = await runCycle({ stateDir: dir, runsDir: join(dir, 'runs'), database,
+      epoch: 'cross-graph-recovery', target, ports, maintenance: true, continuous: true })
+    expect(recovered).toMatchObject({ id: first.id, recovery: 'already-complete' })
+    expect(ports.discover).toHaveBeenCalledOnce()
+    expect(ports.tirion).not.toHaveBeenCalled()
+    database.close()
+  })
+
   it('runs no remediation on an empty scan', async () => {
     const tirion = vi.fn()
     const run = await fixture(temp(), undefined, { discover: async () => [], tirion })

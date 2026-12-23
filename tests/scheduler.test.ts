@@ -156,6 +156,26 @@ describe('native Omega scheduling, simulated clock only', () => {
     } finally { db.close() }
   })
 
+  it('pauses a read-only trial on transient reads and stops it at the 30-minute deadline', async () => {
+    vi.resetModules()
+    vi.stubEnv('DATABASE_PATH', ':memory:')
+    const { db } = await import('../server/db.ts')
+    const { night, clock } = setup()
+    const options = { ...night, ...target, database: db, runsDir: join(night.stateDir, 'runs'),
+      resolve: async () => target, discover: async () => { throw new TransientReadError('temporary read unavailable') },
+      authorization: { base: target.base, ruleset: 30220912, trial: true }, windowMs: 30 * 60_000 }
+    db.prepare("INSERT INTO sessions VALUES(?, 'read-only trial', ?, 'pending','now',NULL,'now')").run(night.id, target.repository)
+    try {
+      const worker = monitor(options)
+      expect((await worker.wake()).status).toBe('backoff')
+      expect(db.prepare('SELECT status FROM sessions WHERE id=?').get(night.id)).toEqual({ status: 'paused' })
+      expect((await worker.wake()).status).toBe('backoff')
+      clock.at = night.started + 30 * 60_000
+      expect((await worker.wake()).status).toBe('stopped')
+      expect(db.prepare('SELECT status FROM sessions WHERE id=?').get(night.id)).toEqual({ status: 'stopped' })
+    } finally { db.close() }
+  })
+
   it('keeps a trial window shorter than the normal 390-minute scheduler duration', async () => {
     const { night, clock } = setup()
     const short = 30 * 60_000
