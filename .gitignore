@@ -29,3 +29,16 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Private execution state (publish only reviewed, sanitized evidence)
+/runs/
+/.omega/
+/data/*.db
+/data/*.db-*
+/data/*.sqlite*
+/coverage/

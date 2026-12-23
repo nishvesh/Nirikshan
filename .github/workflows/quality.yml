@@ -1,0 +1,88 @@
+name: Quality
+on:
+  push:
+    branches: [main, masterp]
+  pull_request:
+    branches: [main, masterp]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run coverage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lcov
+          path: coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 7
+
+  sonar:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Configure required reviewers and an environment-only secret before enabling CI analysis.
+    environment: sonar-reviewed
+    steps:
+      - name: Require maintainer activation and a trusted repository
+        env:
+          ENABLED: ${{ vars.NIRIKSHAN_SONAR_CI_ENABLED }}
+          SOURCE: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+        run: |
+          test "$ENABLED" = true || { echo 'Sonar CI not enabled; gate not verified.'; exit 1; }
+          test "$SOURCE" = nishvesh/Nirikshan
+          test "$GITHUB_REPOSITORY" = nishvesh/Nirikshan
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lcov
+          path: coverage
+      - name: Check exact revision and coverage
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          test -s coverage/lcov.info
+      - name: Scan and require passing quality gate
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          args: >
+            -Dsonar.organization=nishvesh
+            -Dsonar.projectKey=nishvesh_Nirikshan
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=600
+      - name: Preserve revision and scanner task identity
+        if: always() && hashFiles('.scannerwork/report-task.txt') != ''
+        run: |
+          git rev-parse HEAD > "$RUNNER_TEMP/revision.txt"
+          grep -E '^(projectKey|ceTaskId|dashboardUrl)=' .scannerwork/report-task.txt > "$RUNNER_TEMP/analysis.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && hashFiles('.scannerwork/report-task.txt') != ''
+        with:
+          name: sonar-revision
+          path: |
+            ${{ runner.temp }}/revision.txt
+            ${{ runner.temp }}/analysis.txt
+          if-no-files-found: error
+          retention-days: 14

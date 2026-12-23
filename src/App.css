@@ -20,7 +20,7 @@
 .landing-nav nav a:hover,.landing-footer>a:last-child:hover { color:var(--coral); }
 .landing-cta,.hero-primary { min-height:42px; display:inline-flex; align-items:center; justify-content:center; gap:16px; padding:0 18px; border:1px solid var(--ink); background:var(--ink); color:var(--paper); font:11px var(--mono); transition:background .2s, color .2s, transform .2s; }
 .landing-cta:hover,.hero-primary:hover { background:var(--coral); border-color:var(--coral); color:#fff9ed; transform:translateY(-2px); }
-.landing-main { max-width:1600px; margin:auto; }
+.landing-main { width:100%; max-width:1600px; margin:auto; }
 .hero-section { min-height:640px; padding:78px 10.5vw 26px; display:grid; grid-template-columns:1fr .93fr; align-items:center; column-gap:7vw; position:relative; }
 .hero-copy { position:relative; z-index:1; padding-bottom:40px; }
 .hero-kicker,.eyebrow { display:flex; align-items:center; gap:10px; font:9px var(--mono); letter-spacing:.1em; animation:rise-in .65s both; }
@@ -407,3 +407,39 @@ main { width:calc(100% - 250px); min-height:100vh; margin-left:250px; }.topbar {
 }
 
 @keyframes nav-arrive { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:translateY(0); } }
+
+/* Authenticated workspace controls and evidence exports. */
+.app-shell button:disabled,.auth-submit:disabled { opacity:.6; cursor:wait; }
+.app-shell .sidebar > * { flex-shrink:0; }
+.app-shell .session-search kbd { white-space:nowrap; }
+.app-shell .history-status.monitoring { background:#47946d; }
+.app-shell .history-status.blocked { background:var(--coral); }
+.app-shell .session-header,.app-shell .topbar-context,.app-shell .repo-card>div,.app-shell .setting-card>div,.app-shell .composer input { min-width:0; }
+.app-shell .repo-state { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.app-shell .repo-card,.app-shell .setting-card,.app-shell .timeline-row,.app-shell .message,.app-shell .agent-card,.brief { overflow-wrap:anywhere; }
+.app-shell .repo-card,.app-shell .setting-card { height:auto; }
+.app-shell .page-heading { flex-wrap:wrap; height:auto; }
+.app-shell select.secondary-button { max-width:100%; text-overflow:ellipsis; }
+.app-shell .table-panel { overflow-x:auto; }
+.app-shell .brief,.app-shell .configuration-notes { font:12px/1.7 var(--mono); }
+.brief h3 { font:600 14px var(--mono); margin:22px 0 6px; }
+.brief>p,.configuration-notes p { color:#405145; margin:6px 0; }
+.brief details { padding:12px 0; border-bottom:1px solid var(--line); }
+.brief summary { cursor:pointer; }
+.brief a { color:var(--ink); text-underline-offset:3px; }
+.brief a:hover { color:var(--coral); }
+.report-actions { display:flex; align-items:center; gap:18px; margin-top:18px; }
+.configuration-notes { margin-top:20px; }
+.auth-modal .auth-notice { overflow-wrap:anywhere; }
+.app-shell .auth-modal form label,.app-shell .auth-modal input,.app-shell .auth-submit,.app-shell .auth-modal>p { font-size:12px; }
+@media (max-width:700px) {
+  .app-shell.mobile-nav-open .nav-backdrop { display:block; }
+  .app-shell .top-actions .start-button span,.app-shell .stop-button span { display:none; }
+  .app-shell .top-actions .stop-button { padding:0 8px; }
+}
+@media print {
+  .app-shell .sidebar,.app-shell .topbar,.app-shell .secondary-button,.report-actions { display:none!important; }
+  .app-shell main,.app-shell.sidebar-collapsed main { margin:0; width:100%; }
+  .app-shell .content { height:auto; overflow:visible; }
+  .app-shell,.brief,.brief>p { color:#111; background:#fff; }
+}
