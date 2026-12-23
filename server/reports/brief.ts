@@ -155,6 +155,7 @@ export function brief(db: Database.Database, sessionId: string) {
     narrative: last ? `Completed scans: ${scans.length}. Distinct findings: ${found.size}. Open at the latest scan: ${last.issues.length}. No merged fixes confirmed.`
       : 'No completed scan is available. Issue counts and gate outcomes are unknown.',
     comparison: comparable ? `Open findings: ${first.issues.length} → ${last.issues.length} on ${last.target.branch}. ${first.at} (${first.target.base}) → ${last.at} (${last.target.base}). Observed repository revisions, not proof of resolution.` : 'Comparison unavailable: two comparable completed scans are required.',
+    latestSeverities: last ? latest.map(f => f.issue.severity ?? null) : null,
     findings: latest.map(f => `${f.risk} · ${f.issue.key} · ${f.issue.rule ?? 'unknown rule'} · ${f.file}:${f.issue.line ?? '?'}`),
     timeline: events.map(e => `${e.created_at} · ${e.agent_id ?? 'system'} · ${e.type}`),
   }

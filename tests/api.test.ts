@@ -82,10 +82,10 @@ describe('operator API', () => {
     db.prepare('INSERT INTO sessions VALUES(?,?,?,?,?,?,?)').run('report', '<script>bad()</script>', target.repository, 'pending', 'now', null, 'now')
     const path = `${base}/report/report`
     const load = async () => (await fetch(path, { headers: { cookie } })).json()
-    expect(await load()).toMatchObject({ evidence: { open: null, discovered: null } })
-    saveScan(db, 'report', 'a', target, [issue, { ...issue, key: 'two', component: `${target.project}:<img onerror=alert(1)>` }])
+    expect(await load()).toMatchObject({ evidence: { open: null, discovered: null, latestSeverities: null } })
+    saveScan(db, 'report', 'a', target, [issue, { ...issue, key: 'two', severity: 'CRITICAL', component: `${target.project}:<img onerror=alert(1)>` }])
     saveScan(db, 'report', 'a', target, [])
-    expect(await load()).toMatchObject({ evidence: { scans: 1, open: 2, verified: 0 } })
+    expect(await load()).toMatchObject({ evidence: { scans: 1, open: 2, verified: 0, latestSeverities: expect.arrayContaining(['MINOR', 'CRITICAL']) } })
     for (const format of ['html', 'markdown']) {
       expect((await fetch(`${path}/${format}`)).status).toBe(401)
       const file = await fetch(`${path}/${format}`, { headers: { cookie } })
@@ -96,7 +96,7 @@ describe('operator API', () => {
       expect(text).toContain('&lt;img')
     }
     saveScan(db, 'report', 'b', { ...target, base: head }, [issue])
-    expect(await load()).toMatchObject({ evidence: { scans: 2, discovered: 2, open: 1, attempts: 0,
+    expect(await load()).toMatchObject({ evidence: { scans: 2, discovered: 2, open: 1, attempts: 0, latestSeverities: ['MINOR'],
       comparison: expect.stringContaining('2 → 1'), narrative: expect.stringContaining('No merged fixes confirmed') } })
   })
   it('shows the latest session queue, not stale findings from previous scans or other sessions', async () => {

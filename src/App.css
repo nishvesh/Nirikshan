@@ -443,3 +443,25 @@ main { width:calc(100% - 250px); min-height:100vh; margin-left:250px; }.topbar {
   .app-shell .content { height:auto; overflow:visible; }
   .app-shell,.brief,.brief>p { color:#111; background:#fff; }
 }
+
+/* Workspace audit polish: proper table alignment, filters, and interactive rows. */
+.app-shell td:first-child { display:table-cell; }
+.issue-cell { display:flex; align-items:center; gap:8px; }
+.issue-cell strong,.issue-cell span { display:block; }
+.issue-cell strong { margin-bottom:3px; color:var(--ink); }
+.issue-cell span { color:var(--muted); }
+.severity.high { color:#c05434; }
+.severity.medium { color:#aa7223; }
+.severity.low,.severity.info { color:#3e7d77; }
+.severity-filters { display:flex; flex-wrap:wrap; gap:6px; }
+.filter-chip { min-height:30px; padding:0 10px; border:1px solid var(--line); background:transparent; color:var(--ink); font:10px var(--mono); text-transform:capitalize; }
+.filter-chip:hover { border-color:var(--coral); }
+.filter-chip.active { background:var(--ink); border-color:var(--ink); color:var(--paper); }
+.repo-card-selected { border-color:var(--coral); background:rgba(255,255,255,.52); }
+.execution-row-btn { width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink); text-align:left; font:inherit; }
+.execution-row-btn:hover { background:rgba(16,42,30,.05); }
+.execution-row-btn>div:nth-child(2) { min-width:0; }
+.agent-activity { margin-bottom:6px; color:var(--muted); font:9px var(--mono); }
+.notice-actions { display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+.notice-actions button { min-height:26px; padding:0 8px; border:1px solid rgba(134,70,56,.35); background:transparent; color:inherit; font:10px var(--mono); }
+.notice-actions button[aria-label] { border:0; padding:0 4px; }

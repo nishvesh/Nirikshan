@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  Activity, AlertTriangle, ArrowRight, Bot, Check, ChevronLeft, ChevronRight, Clock3, Code2,
-  GitBranch, LayoutDashboard, ListFilter, Play, Search, Square,
+  Activity, AlertTriangle, ArrowRight, Bot, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Code2,
+  Download, FileCode2, FileText, GitBranch, LayoutDashboard, ListFilter, Play, Printer, Search, Square,
   Settings, ShieldCheck, Terminal, TimerReset, UserRound, X,
 } from 'lucide-react'
 import Landing from './Landing'
+import MorningRoast from './MorningRoast'
 import './App.css'
 
 type Page = 'Overview' | 'Agent Control' | 'Issue Queue' | 'Repositories' | 'Recovery' | 'Morning Report' | 'Settings'
@@ -348,14 +349,14 @@ function Workspace({ onExit }: { onExit: () => void }) {
         </header>
 
         <div className="content">
-          {error && <div className="workspace-notice" role="alert"><span>{error}</span><button onClick={() => setError('')} aria-label="Dismiss message"><X size={15}/></button></div>}
-          {loading ? <div className="loading-state">Loading workspace…</div> : (
+          {error && <div className="workspace-notice" role="alert"><span>{error}</span><div className="notice-actions"><button type="button" onClick={() => setRefresh(n => n + 1)}>Retry</button><button type="button" onClick={() => setError('')} aria-label="Dismiss message"><X size={15}/></button></div></div>}
+          {loading ? <div className="loading-state" role="status">Loading workspace…</div> : (
             <>
               {page === 'Overview' && <Overview navigate={navigate} />}
               {page === 'Agent Control' && <AgentControl agents={agents} />}
               {page === 'Issue Queue' && <IssueQueue issues={issues} />}
               {page === 'Repositories' && <Repositories repositories={repositories} selected={repository} select={name => { selectRepository(name); setError('') }} />}
-              {page === 'Recovery' && <Recovery events={events} sessions={sessions} />}
+              {page === 'Recovery' && <Recovery events={events} sessions={sessions} onOpenSession={openSession} />}
               {page === 'Morning Report' && <MorningReport key={current?.id} sessionId={current?.id} sessions={sessions} onSelect={openSession} refresh={refresh} />}
               {page === 'Settings' && <SettingsPage readiness={readiness} />}
             </>
@@ -438,28 +439,55 @@ function AgentControl({ agents }: { agents: Agent[] }) {
   return (
     <>
       <PageHeading title="Agent Control Center" subtitle="Real execution status and persisted agent events" />
-      <div className="agent-grid">
+      {agents.length ? <div className="agent-grid">
         {agents.map((agent) => (
           <div className="agent-card" key={agent.id}>
             <div className="agent-card-head"><div className="agent-symbol"><Bot size={19}/></div><div><h3>{agent.name}</h3><span className={`agent-status ${agent.status}`}><i/> {agent.status}</span></div></div>
             <div className="agent-task"><span>Current task</span><strong>{agent.currentTask}</strong></div>
             <div className="agent-stats"><div><Clock3 size={14}/><span>{agent.duration}</span></div><div><ShieldCheck size={14}/><span>{agent.completedTasks} completed</span></div></div>
+            {agent.lastActivity && <div className="agent-activity">Last activity: {new Date(agent.lastActivity).toLocaleString()}</div>}
             <div className="agent-log">{agent.recentLogs.length ? agent.recentLogs.slice(0,3).map((log, i) => <p key={i}><Terminal size={12}/>{log}</p>) : <p><Terminal size={12}/>Waiting for task</p>}</div>
             {agent.errors.length > 0 && <div className="agent-error"><AlertTriangle size={14}/>{agent.errors[0]}</div>}
           </div>
         ))}
-      </div>
+      </div> : <div className="panel"><Empty title="No agent activity recorded" text="Start a session to record Scout, Repair, Guardian, and Analyst status." /></div>}
     </>
   )
 }
 
+function normalizeIssueSeverity(severity: string) {
+  const s = severity.trim().toLowerCase()
+  if (s === 'blocker' || s === 'critical') return 'critical'
+  if (s === 'high') return 'high'
+  if (s === 'major' || s === 'medium') return 'medium'
+  return 'low'
+}
+
 function IssueQueue({ issues }: { issues: Issue[] }) {
+  const [filter, setFilter] = useState<'all' | 'critical' | 'high' | 'medium' | 'low'>('all')
+  const visible = filter === 'all' ? issues : issues.filter(issue => normalizeIssueSeverity(issue.severity) === filter)
   return (
     <>
-      <PageHeading title="Issue Queue" subtitle={`${issues.length} recorded findings`} />
+      <PageHeading title="Issue Queue" subtitle={`${issues.length} recorded findings`} action={
+        issues.length > 0 ? <div className="severity-filters" role="group" aria-label="Filter issues by severity">
+          {(['all', 'critical', 'high', 'medium', 'low'] as const).map(level => (
+            <button key={level} type="button" className={filter === level ? 'filter-chip active' : 'filter-chip'} aria-pressed={filter === level} onClick={() => setFilter(level)}>
+              {level === 'all' ? 'All' : level}
+            </button>
+          ))}
+        </div> : undefined
+      } />
       <div className="table-panel">
         <table><thead><tr><th>Issue</th><th>Severity</th><th>File</th><th>Risk</th><th>Status</th></tr></thead><tbody>
-          {issues.length ? issues.map((issue) => <tr key={issue.id}><td><Code2 size={14}/><div><strong>{issue.description}</strong><span>{issue.id}</span></div></td><td><b className={`severity ${issue.severity}`}>{issue.severity}</b></td><td>{issue.file_path || '—'}{issue.line_number ? `:${issue.line_number}` : ''}</td><td>{issue.risk} · {issue.repairable ? 'Eligible' : 'Human review'}</td><td><b className="badge open">{issue.status}</b></td></tr>) : <tr><td colSpan={5}><Empty title="Issue queue is empty" text="Run the Scout agent to populate actual findings." /></td></tr>}
+          {visible.length ? visible.map((issue) => (
+            <tr key={issue.id}>
+              <td><div className="issue-cell"><Code2 size={14}/><div><strong>{issue.description}</strong><span>{issue.id}</span></div></div></td>
+              <td><b className={`severity ${issue.severity.toLowerCase()}`}>{issue.severity}</b></td>
+              <td>{issue.file_path || '—'}{issue.line_number ? `:${issue.line_number}` : ''}</td>
+              <td>{issue.risk} · {issue.repairable ? 'Eligible' : 'Human review'}</td>
+              <td><b className="badge open">{issue.status}</b></td>
+            </tr>
+          )) : <tr><td colSpan={5}><Empty title={issues.length ? 'No matching issues' : 'Issue queue is empty'} text={issues.length ? 'Choose another severity filter to view recorded findings.' : 'Run the Scout agent to populate actual findings.'} /></td></tr>}
         </tbody></table>
       </div>
     </>
@@ -470,16 +498,31 @@ function Repositories({ repositories, selected, select }: { repositories: Reposi
   return (
     <>
       <PageHeading title="Repositories" subtitle="Select an authorized GitHub repository, then start a session for a read-only Scout scan." />
-      {repositories.length ? <div className="repo-grid">{repositories.map((repo) => <div className="repo-card" key={repo.id}><div className="repo-icon"><GitBranch size={18}/></div><div><h3>{repo.fullName}</h3><p>{repo.defaultBranch} · {repo.private ? 'Private' : 'Public'}</p></div><button className="secondary-button" aria-pressed={selected === repo.fullName} onClick={() => select(repo.fullName)}>{selected === repo.fullName ? 'Selected' : 'Select'}</button></div>)}</div> : <div className="panel"><Empty title="No repositories connected" text="Set GITHUB_TOKEN in the server environment, then restart Nirikshan." /></div>}
+      {repositories.length ? <div className="repo-grid">{repositories.map((repo) => <div className={`repo-card ${selected === repo.fullName ? 'repo-card-selected' : ''}`} key={repo.id}><div className="repo-icon"><GitBranch size={18}/></div><div><h3>{repo.fullName}</h3><p>{repo.defaultBranch} · {repo.private ? 'Private' : 'Public'}</p></div><button type="button" className="secondary-button" aria-pressed={selected === repo.fullName} onClick={() => select(repo.fullName)}>{selected === repo.fullName ? 'Selected' : 'Select'}</button></div>)}</div> : <div className="panel"><Empty title="No repositories connected" text="Set GITHUB_TOKEN in the server environment, then restart Nirikshan." /></div>}
     </>
   )
 }
 
-function Recovery({ events, sessions }: { events: WorkspaceEvent[]; sessions: Session[] }) {
+function Recovery({ events, sessions, onOpenSession }: { events: WorkspaceEvent[]; sessions: Session[]; onOpenSession: (id: string) => void }) {
   return (
     <>
       <PageHeading title="Recovery Timeline" subtitle="Persistent checkpoints and execution events" />
-      <div className="recovery-layout"><div className="panel timeline"><div className="panel-head"><h2>Execution history</h2></div>{events.length ? events.map((event) => <div className="timeline-row" key={event.id}><div className="timeline-dot"/><div><strong>{event.message}</strong><span>{event.agent_id || 'system'} · {new Date(event.created_at).toLocaleString()}</span></div></div>) : <Empty title="No recovery events" text="Events appear when maintenance sessions run." />}</div><div className="panel"><div className="panel-head"><h2>Sessions</h2></div>{sessions.map((session) => <div className="execution-row" key={session.id}><div className="execution-icon"><GitBranch size={16}/></div><div><strong>{session.title}</strong><span>{session.id.slice(0,8)}</span></div><b className="badge open">{session.status}</b></div>)}</div></div>
+      <div className="recovery-layout">
+        <div className="panel timeline">
+          <div className="panel-head"><h2>Execution history</h2></div>
+          {events.length ? events.map((event) => <div className="timeline-row" key={event.id}><div className="timeline-dot"/><div><strong>{event.message}</strong><span>{event.agent_id || 'system'} · {new Date(event.created_at).toLocaleString()}</span></div></div>) : <Empty title="No recovery events" text="Events appear when maintenance sessions run." />}
+        </div>
+        <div className="panel">
+          <div className="panel-head"><h2>Sessions</h2></div>
+          {sessions.length ? sessions.map((session) => (
+            <button type="button" className="execution-row execution-row-btn" key={session.id} onClick={() => onOpenSession(session.id)}>
+              <div className="execution-icon"><GitBranch size={16}/></div>
+              <div><strong>{session.title}</strong><span>{session.id.slice(0,8)}</span></div>
+              <b className="badge open">{session.status}</b>
+            </button>
+          )) : <Empty title="No saved sessions" text="Start a session to create a durable recovery record." />}
+        </div>
+      </div>
     </>
   )
 }
@@ -488,15 +531,39 @@ type Report = {
   session: { title: string; repository: string; status: string }; scans: number; discovered: number | null; open: number | null
   attempts: number; verified: number; rejected: number; failures: number; recoveries: number; elapsedSeconds: number | null
   blocked: number; incidents: string[]; activitySummary: string
+  latestSeverities?: (string | null)[] | null
   narrative: string; comparison: string; actions: string[]; changes: {text: string; url?: string}[]; findings: string[]; timeline: string[]
+}
+
+function summarizeSeverities(severities?: (string | null)[] | null) {
+  if (!severities) return null
+  const counts = { critical: 0, high: 0, medium: 0, low: 0 }
+  for (const raw of severities) {
+    const label = (raw ?? '').trim().toLowerCase()
+    if (label === 'blocker' || label === 'critical') counts.critical++
+    else if (label === 'high') counts.high++
+    else if (label === 'major' || label === 'medium') counts.medium++
+    else if (label === 'minor' || label === 'low' || label === 'info') counts.low++
+  }
+  return counts
+}
+
+function isSafeGithubUrl(url: string) {
+  return url.startsWith('https://github.com/')
 }
 
 function MorningReport({ sessionId, sessions, onSelect, refresh }: {
   sessionId?: string; sessions: { id: string; title: string }[]; onSelect: (id: string) => void; refresh: number
 }) {
   const [report, setReport] = useState<Report | null>(null)
+  const [loading, setLoading] = useState(Boolean(sessionId))
   const [problem, setProblem] = useState('')
+  const [roastOpen, setRoastOpen] = useState(false)
+  const [downloadOpen, setDownloadOpen] = useState(false)
+  const [retryCount, setRetryCount] = useState(0)
+  const downloadRef = useRef<HTMLDivElement>(null)
   const path = `report/${encodeURIComponent(sessionId ?? '')}`
+
   useEffect(() => {
     if (!sessionId) return
     const controller = new AbortController()
@@ -504,39 +571,161 @@ function MorningReport({ sessionId, sessions, onSelect, refresh }: {
     api(path, signal).then(data => {
       if (!signal.aborted) { setReport(data.evidence); setProblem('') }
     }).catch(() => {
-      if (!signal.aborted) { setReport(null); setProblem('Report unavailable. Refresh or sign in again.') }
+      if (!signal.aborted) { setReport(null); setRoastOpen(false); setProblem('Report unavailable. Refresh or sign in again.') }
+    }).finally(() => {
+      if (!signal.aborted) setLoading(false)
     })
     return () => controller.abort()
-  }, [path, sessionId, refresh])
+  }, [path, sessionId, refresh, retryCount])
+
+  useEffect(() => {
+    if (!downloadOpen) return
+    const onPointerDown = (event: MouseEvent) => {
+      if (downloadRef.current && !downloadRef.current.contains(event.target as Node)) setDownloadOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDownloadOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [downloadOpen])
+
   if (!sessionId) return <div className="panel"><Empty title="No report available" text="Start a session to collect evidence." /></div>
+
+  const sevCounts = summarizeSeverities(report?.latestSeverities)
+
   return <>
     <PageHeading title="Morning Report" subtitle="Session evidence · candidate gates are not merged fixes" action={
       <select className="secondary-button" aria-label="Report session" value={sessionId} onChange={e => onSelect(e.target.value)}>
         {sessions.map(s => <option value={s.id} key={s.id}>{s.title} · {s.id.slice(0, 8)}</option>)}
       </select>} />
-    {problem && <p role="alert">{problem}</p>}
-    {report && <section className="report panel brief">
-      <div className="report-head"><ShieldCheck size={22}/><div><h2>{report.session.title}</h2><p>{report.session.repository} · {report.session.status}</p></div></div>
+    {loading && <div className="loading-state" role="status">Loading session report…</div>}
+    {!loading && problem && <div className="workspace-notice" role="alert"><span>{problem}</span><button type="button" onClick={() => { setLoading(true); setRetryCount(c => c + 1) }}>Retry</button></div>}
+    {!loading && report && <section className="report panel brief">
+      <div className="report-head">
+        <div className="report-head-left">
+          <ShieldCheck size={22}/>
+          <div><h2>{report.session.title}</h2><p>{report.session.repository} · {report.session.status}</p></div>
+        </div>
+        <div className="report-download" ref={downloadRef}>
+          <button
+            type="button"
+            className="secondary-button"
+            aria-haspopup="menu"
+            aria-expanded={downloadOpen}
+            onClick={() => setDownloadOpen(open => !open)}
+          >
+            <Download size={14}/>
+            <span>Download Report</span>
+            <ChevronDown size={14}/>
+          </button>
+          {downloadOpen && (
+            <div className="report-download-menu" role="menu" aria-label="Export report format">
+              <button type="button" role="menuitem" onClick={() => { setDownloadOpen(false); window.print() }}>
+                <Printer size={14}/><span>PDF (Print to PDF)</span>
+              </button>
+              <a role="menuitem" href={`/api/${path}/markdown`} download onClick={() => setDownloadOpen(false)}>
+                <FileText size={14}/><span>Markdown (.md)</span>
+              </a>
+              <a role="menuitem" href={`/api/${path}/html`} download onClick={() => setDownloadOpen(false)}>
+                <FileCode2 size={14}/><span>HTML (.html)</span>
+              </a>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="report-mode-actions">
+        <div className="report-mode-intro">
+          <span>AMMA’S MORNING ROAST</span>
+          <strong>Ready for an honest morning scolding?</strong>
+          <small>Same recorded evidence. English, ಕನ್ನಡ, हिन्दी &amp; తెలుగు.</small>
+        </div>
+        <button type="button" className="roast-launch" aria-haspopup="dialog" onClick={() => setRoastOpen(true)}>
+          Open Morning Roast <ArrowRight size={16}/>
+        </button>
+      </div>
+
       <p>{report.narrative}</p>
+
       <div className="report-grid">
         <Metric label="Scans" value={report.scans} detail="Completed" icon={Activity} tone="blue"/>
-        <Metric label="Open findings" value={report.open ?? '—'} detail="Latest scan" icon={AlertTriangle} tone="amber"/>
+        <Metric label="Findings" value={report.open ?? '—'} detail={report.discovered === null ? 'Distinct unavailable' : `${report.discovered} distinct`} icon={AlertTriangle} tone="amber"/>
         <Metric label="Verified candidates" value={report.verified} detail={`${report.attempts} attempts · ${report.rejected} rejected`} icon={ShieldCheck} tone="cyan"/>
         <Metric label="Failures" value={report.failures} detail={`${report.recoveries} recovery events`} icon={X} tone="violet"/>
       </div>
-      <h3>Next actions</h3>{report.actions.map(text => <p key={text}>{text}</p>)}
-      <h3>Code quality</h3><p>{report.comparison}</p>
-      <p>{report.activitySummary} Unverified candidates: {report.blocked}.</p>
-      {report.incidents.length > 0 && <h3>Failures and recovery</h3>}
-      {report.incidents.map((text, i) => <p key={i}>{text}</p>)}
-      {report.changes.map((change, i) => <p key={i}>{change.text} {change.url && <a href={change.url}>Draft PR</a>}</p>)}
-      <details><summary>Open findings</summary>{report.findings.map(text => <p key={text}>{text}</p>)}</details>
+
+      {sevCounts && (
+        <div className="report-section">
+          <h3>Severity distribution</h3>
+          <div className="report-sev-bars">
+            {(['critical', 'high', 'medium', 'low'] as const).map(level => (
+              <div className="report-sev-pill" key={level}><span>{level.toUpperCase()}</span><strong>{sevCounts[level]}</strong></div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="report-section">
+        <h3>Session timing</h3>
+        <div className="report-timing-grid">
+          <div className="report-timing-card">
+            <span>Elapsed monitoring window</span>
+            <strong>{report.elapsedSeconds === null ? 'Unavailable' : `${report.elapsedSeconds}s between first and last events`}</strong>
+          </div>
+          <div className="report-timing-card">
+            <span>Measured active work</span>
+            <strong>{report.activitySummary}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div className="report-section">
+        <h3>Recommended next actions</h3>
+        <ul className="report-list">{report.actions.map((text, i) => <li key={`${i}-${text}`}>{text}</li>)}</ul>
+      </div>
+
+      <div className="report-section">
+        <h3>Code-quality comparison</h3>
+        <p>{report.comparison}</p>
+        <p>Unverified candidates: {report.blocked}. Candidate checks are not merged fixes.</p>
+      </div>
+
+      {report.incidents.length > 0 && (
+        <div className="report-section">
+          <h3>Failures and recovery</h3>
+          <ul className="report-list">{report.incidents.map((text, i) => <li key={i}>{text}</li>)}</ul>
+        </div>
+      )}
+
+      {report.changes.length > 0 && (
+        <div className="report-section">
+          <h3>Candidate evidence</h3>
+          <ul className="report-list">
+            {report.changes.map((change, i) => (
+              <li key={i}>{change.text} {change.url && isSafeGithubUrl(change.url) && <a href={change.url} target="_blank" rel="noopener noreferrer">Draft PR</a>}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <details><summary>Open findings ({report.findings.length})</summary>{report.findings.length ? report.findings.map((text, i) => <p key={`${i}-${text}`}>{text}</p>) : <p>No open findings recorded in the latest scan.</p>}</details>
       <details><summary>Activity · {report.elapsedSeconds === null ? 'runtime unavailable' : `${report.elapsedSeconds}s between first and last events`}</summary>
-        {report.timeline.map((text, i) => <p key={i}>{text}</p>)}
+        {report.timeline.length ? report.timeline.map((text, i) => <p key={i}>{text}</p>) : <p>No timeline events recorded.</p>}
       </details>
-      <div className="report-actions"><a href={`/api/${path}/markdown`}>Markdown</a><a href={`/api/${path}/html`}>HTML</a>
-        <button className="secondary-button" onClick={() => window.print()}>Print</button></div>
     </section>}
+    {report && roastOpen && <MorningRoast repository={report.session.repository} evidence={{
+      scans: report.scans, openFindings: report.open, severities: report.latestSeverities ?? null,
+      repairAttempts: report.attempts, verifiedCandidates: report.verified,
+      rejectedCandidates: report.rejected, blockedCandidates: report.blocked,
+      failures: report.failures, recoveries: report.recoveries,
+      sessionStatus: report.session.status, incidents: report.incidents,
+      elapsedSeconds: report.elapsedSeconds,
+    }} onClose={() => setRoastOpen(false)} />}
   </>
 }
 

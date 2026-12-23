@@ -42,6 +42,10 @@ Official resources:
 - SonarQube Cloud: https://docs.sonarsource.com/sonarqube-cloud/
 - GitHub API: https://docs.github.com/en/rest
 
+## Morning Report modes
+
+The professional report remains the default, with the original Markdown, HTML and print exports. Select a recorded session and open **Morning Roast** for an optional animated, mother-style humorous view of the latest completed scan. Its entertainment-only score uses the recorded Sonar severities (critical/blocker: 40, high: 20, medium/major: 10, low/minor/info: 3; capped at 100). A missing or incomplete scan/severity breakdown makes the score unavailable. No additional model requests, repository writes, quality gate changes or secrets are needed. Sound and Amma’s spoken roast are optional and initiated by the operator. Speech uses only a locally installed English voice, if available.
+
 ## Persistence
 
 SQLite stores sessions, agent tasks, events, issues, and pull-request records. Database location defaults to `data/nirikshan.db`. Keep the database and its sidecars, `.omega/`, and `runs/` together and private. Use `npm run coverage` for the test suite and LCOV.
