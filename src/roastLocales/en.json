@@ -1,0 +1,166 @@
+{
+  "verdicts": {
+    "missing": "Evidence Missing",
+    "proud": "Amma Is Proud",
+    "small": "Small Scolding",
+    "kitchen": "Kitchen Lecture",
+    "full": "Full Morning Scolding",
+    "family": "Family-Level Disappointment",
+    "emergency": "Emergency Amma Intervention"
+  },
+  "roles": {
+    "SCOUT": "Inspector",
+    "REPAIR": "Helper",
+    "GUARDIAN": "Verifier",
+    "ANALYST": "Witness"
+  },
+  "headlines": {
+    "missing": [
+      "Show the Scan First.",
+      "Where Is the Actual Report?",
+      "No Receipt, No Verdict."
+    ],
+    "blocked": [
+      "Locked Outside Your Own Kitchen.",
+      "The Session Stopped Halfway.",
+      "Half-Done Is Still Not Done."
+    ],
+    "clean": [
+      "Finally, Some Peace Over Morning Coffee.",
+      "Zero Open Findings? Are You Feeling Alright?",
+      "The Cleanest Thing You Have Built All Week."
+    ],
+    "low": [
+      "Tiny Messes Still Need a Broom.",
+      "Almost Neat, Not Quite Finished.",
+      "Do Not Leave Crumbs on the Table."
+    ],
+    "medium": [
+      "This Code Needs a Proper Sunday Cleanup.",
+      "You Swept the Bugs Under the Carpet.",
+      "Confidence High, Tidiness Medium."
+    ],
+    "high": [
+      "Look at This Morning Surprise.",
+      "You Stayed Up Late for This?",
+      "Serious Issues Sitting Right in Plain Sight."
+    ],
+    "critical": [
+      "Sit Down. We Need to Talk.",
+      "Even the Pressure Cooker Has Fewer Red Flags.",
+      "Call a Break Before Touching Another Feature."
+    ]
+  },
+  "openers": {
+    "missing": [
+      "You walked in asking for marks without bringing the answer sheet. Finish a complete scan with severity details first, then I will decide whether to smile or scold.",
+      "There is no complete scan data here, so I am not going to invent drama out of thin air. Bring back actual findings and we will talk properly.",
+      "No full evidence, no lecture. Even my complaints are based on facts—run the scan properly and come back."
+    ],
+    "blocked": [
+      "This session hit a roadblock before finishing cleanly. Check what blocked it first instead of pretending everything went smoothly.",
+      "The watch stopped at a blocked gate, so nobody gets to celebrate yet. Clear the obstacle and run a proper check.",
+      "It is like closing the kitchen door halfway through cooking and calling dinner ready. Unblock the session first."
+    ],
+    "clean": [
+      "Zero open findings in the latest scan? I had to check twice. Good work—keep this habit tomorrow too, do not relax just because I smiled once.",
+      "For once I can drink my morning coffee without lecturing anyone. Clean scan, steady hands. Do not spoil it with a midnight shortcut.",
+      "Look at this—no open findings on record. Quietly impressive! Now imagine if your desk looked half this organized."
+    ],
+    "low": [
+      "Only small issues left, which means you were ninety percent responsible and then got bored right before finishing. Sweep them up properly.",
+      "Minor findings are like wet towels on the bed—small on their own, irritating every single morning. Spend ten minutes and finish cleanly.",
+      "Not bad at all, honestly, though those little warnings are staring at me like unwashed tea cups in the sink."
+    ],
+    "medium": [
+      "When I ask you to clean your room, at least you hide the mess inside the cupboard. Here you left medium issues sitting right in the middle of the living room.",
+      "This looks like a project where every quick fix became a permanent resident. Tidy up the backlog before adding one more shiny feature.",
+      "You have the energy to stay up tweaking small things, yet the actual warnings are quietly throwing a party inside this repository."
+    ],
+    "high": [
+      "You stayed awake late for this? Next time just sleep on time. Even your laptop deserves some peace after looking at these high-severity warnings.",
+      "Look at that confidence! Serious issues are sitting right there on the report, and you are acting like you just finished building something spotless.",
+      "I asked for careful maintenance, not a thriller novel. High-severity findings do not disappear just because you scroll past them fast."
+    ],
+    "critical": [
+      "Stop everything and pull up a chair. Critical issues are sitting inside this codebase like cracks in a load-bearing wall. No new features until you fix the foundation.",
+      "I have seen festival kitchens in better order than this report. You do not push past critical findings and hope nobody notices in the morning.",
+      "If this repository were a bedroom, I would not even know where to set down a glass of water. Handle the critical issues first—politely, thoroughly, today."
+    ]
+  },
+  "multiOpenSuffix": [
+    "Multiple unresolved items at once means you kept postponing yesterday’s chores until they moved in together.",
+    "Several open findings in one repository? That is not a backlog anymore, that is a stubborn pile of laundry.",
+    "Leaving that many issues open together only makes the morning cleanup twice as loud."
+  ],
+  "validationPassedSuffix": [
+    "Credit where it is due: at least a candidate cleared the checks—just remember, passing a check is still not a merged fix.",
+    "One bright spot: a candidate passed validation. Still review it carefully before taking a victory lap."
+  ],
+  "validationFailedSuffix": [
+    "And a candidate failed validation? Do not act surprised when shortcuts fail inspection.",
+    "One attempt even got rejected by the checks—clearly the code did not appreciate being rushed."
+  ],
+  "networkSuffix": [
+    "Even the network needed a breather during this session. Make sure you inspect the recovery notes.",
+    "A temporary interruption showed up in the log too, so check what resumed cleanly and what still needs eyes."
+  ],
+  "noEligibleSuffix": [
+    "Zero repair attempts were made because there were no eligible tasks—that is restraint, not failure.",
+    "No automatic attempts ran on ineligible items, which is honestly the most sensible decision on this page."
+  ],
+  "failuresSuffix": [
+    "And there are recorded failures sitting in the log—read them before hitting retry with blind hope.",
+    "Failures happened during the run; ignoring the incident note will not make it evaporate."
+  ],
+  "cleanFollowUp": [
+    "Enjoy the compliment while it lasts. I will check again tomorrow morning.",
+    "Keep it tidy and nobody has to raise their voice."
+  ],
+  "formulaUnavailable": "Score unavailable because the latest scan lacks complete severity data.",
+  "formulaTemplate": "Entertainment score: ({critical}×40) + ({high}×20) + ({medium}×10) + ({low}×3), capped at 100.",
+  "agentTemplates": {
+    "scoutMissing": "No completed scan available to report on yet.",
+    "scoutClean": "Zero open findings in the latest recorded scan. Nice and tidy.",
+    "scoutOpen": "{count} open findings in the latest scan.",
+    "repairMissing": "No repair attempt data was included in this report.",
+    "repairNoneEligible": "Zero repair attempts recorded because no open findings needed repair.",
+    "repairNoneOpen": "Zero repair attempts recorded. No eligible automatic changes were run.",
+    "repairAttemptOne": "{n} repair attempt recorded. Attempts are not merged fixes.",
+    "repairAttemptMany": "{n} repair attempts recorded. Attempts are not merged fixes.",
+    "guardianMissing": "No validation outcome count was included in this report.",
+    "guardianVerified": "{n} verified {candidateWord}. A candidate is not a merged fix.",
+    "guardianVerifiedWithRejected": "{n} verified {candidateWord}, {rejected} rejected. A candidate is not a merged fix.",
+    "guardianBlockedOne": "{blocked} candidate remains unverified and blocked from celebration.",
+    "guardianBlockedMany": "{blocked} candidates remain unverified and blocked from celebration.",
+    "analystMissing": "No failure log count was included in this report.",
+    "analystClean": "No recorded failures during this session.",
+    "analystFailure": "{failures} recorded {failureWord}. Review the timeline.",
+    "analystFailureWithRecovery": "{failures} recorded {failureWord} and {recoveries} recovery {recoveryWord}. Review the timeline."
+  },
+  "ui": {
+    "kicker": "MORNING INSPECTION",
+    "scoreLabel": "ROAST SCORE",
+    "entertainmentTag": "PLAYFUL CODE SCORE · NOT SONARQUBE",
+    "formulaTooltip": "Calculated from latest open findings: Critical × 40, High × 20, Medium × 10, Low × 3 (capped at 100). Missing data is never penalized.",
+    "hearAmma": "Hear Amma",
+    "stopVoice": "Stop voice",
+    "speaking": "Speaking…",
+    "roastAgain": "Roast Again",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "copyRoast": "Copy roast",
+    "copied": "Copied to clipboard.",
+    "copyFailed": "Clipboard unavailable. Select and copy the text manually.",
+    "backToReport": "Back to Professional Report",
+    "closeLabel": "Close Morning Roast",
+    "footerNote": "Playful presentation from recorded session evidence · Not a SonarQube rating or proof of merge.",
+    "noScore": "Score unavailable",
+    "severityLabels": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    }
+  }
+}

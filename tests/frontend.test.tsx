@@ -42,6 +42,13 @@ beforeEach(() => {
   vi.stubGlobal('fetch', apiMock())
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })))
   vi.stubGlobal('scrollTo', vi.fn())
+  // jsdom versions without native dialog methods still exercise the component's event handlers.
+  if (!HTMLDialogElement.prototype.showModal) Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true, value(this: HTMLDialogElement) { this.open = true },
+  })
+  if (!HTMLDialogElement.prototype.close) Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true, value(this: HTMLDialogElement) { this.open = false },
+  })
 })
 afterEach(() => {
   cleanup()
@@ -98,13 +105,48 @@ describe('frontend workspace', () => {
     await user.click(screen.getByRole('button', { name: 'Morning Report' }))
     expect(await screen.findByText('Recorded test report')).toBeInTheDocument()
     expect(screen.getByText('Review the captured finding')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Download Report' }))
+    expect(screen.getByRole('menuitem', { name: /PDF/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Markdown/ })).toHaveAttribute('href', `/api/report/${session.id}/markdown`)
+    expect(screen.getByRole('menuitem', { name: /HTML/ })).toHaveAttribute('href', `/api/report/${session.id}/html`)
+    await user.click(screen.getByRole('button', { name: 'Download Report' }))
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Morning Roast/ }))
+    expect(screen.getByRole('img', { name: 'Score unavailable' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close Morning Roast' }))
     expect(screen.getByText('Failures and recovery')).toBeInTheDocument()
-    await user.click(screen.getByText('Open findings', { selector: 'summary' }))
+    await user.click(screen.getByText(/Open findings/, { selector: 'summary' }))
     expect(screen.getByText('src/window.js:2 fixture finding')).toBeInTheDocument()
     await user.click(screen.getByText(/Activity · 2s/))
     expect(screen.getByText('Scout completed')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Stop monitoring' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Set NIRIKSHAN_AUTH_SECRET')
+  })
+
+  it('opens the optional roast using only selected report severity evidence, then restores the professional report', async () => {
+    const fetchMock = apiMock(path => path.startsWith('report/') ? reply({ evidence: {
+      ...report.evidence, open: 7, latestSeverities: ['CRITICAL', 'HIGH', 'MAJOR', 'MEDIUM', 'MINOR', 'LOW', 'INFO'],
+    } }) : undefined)
+    vi.stubGlobal('fetch', fetchMock)
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getAllByRole('button', { name: 'Get started' })[0])
+    await screen.findByText('What should we monitor tonight?')
+    await user.click(screen.getByRole('button', { name: 'Morning Report' }))
+    const trigger = await screen.findByRole('button', { name: /Morning Roast/ })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.click(trigger)
+    const modal = screen.getByRole('dialog')
+    expect(within(modal).getByRole('img', { name: 'Roast score 89 out of 100' })).toBeInTheDocument()
+    expect(within(modal).getByText(/Attempts are not merged fixes/)).toBeInTheDocument()
+    await user.click(within(modal).getByRole('button', { name: 'Back to Professional Report' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText('Recorded test report')).toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+    expect(fetchMock.mock.calls.every(([, init]) => init?.method !== 'POST')).toBe(true)
+    await user.click(trigger)
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('renders the empty operational views without inventing agent or issue evidence', async () => {
@@ -155,6 +197,7 @@ describe('frontend workspace', () => {
     await screen.findByText('What should we monitor tonight?')
     await user.click(screen.getByRole('button', { name: 'Morning Report' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Report unavailable. Refresh or sign in again.')
+    expect(screen.queryByRole('button', { name: /Morning Roast/ })).not.toBeInTheDocument()
   })
 
   it('searches saved sessions, keeps dashboard notes local, and confirms sign-out separately', async () => {
@@ -202,6 +245,10 @@ describe('frontend workspace', () => {
     await user.click(screen.getByRole('button', { name: 'Issue Queue' }))
     expect(screen.getByText('Fixture issue')).toBeInTheDocument()
     expect(screen.getByText('src/window.js:2')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'critical' }))
+    expect(screen.getByText('No matching issues')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'medium' }))
+    expect(screen.getByText('Fixture issue')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Agent Control' }))
     expect(screen.getByText('Fixture error')).toBeInTheDocument()
     expect(screen.getByText('Fixture log')).toBeInTheDocument()
