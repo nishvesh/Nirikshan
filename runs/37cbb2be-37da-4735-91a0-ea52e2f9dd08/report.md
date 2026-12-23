@@ -1,0 +1,271 @@
+# Nirikshan · Morning brief
+
+Six\-hour autonomous maintenance · pavannaveen60\-collab/nirikshan\-maintenance\-lab
+
+Completed scans: 39\. Distinct findings: 0\. Open at the latest scan: 0\. No merged fixes confirmed\.
+
+## Next actions
+
+- Continue monitoring for changes\.
+
+## Activity
+
+- 39 completed scans · 0 repair attempts · 0 verified candidates · 0 rejected
+- 0 unverified · 0 failures · 0 recovery events
+- Measured work: 204\.85s across 39 recorded attempts\. Gaps are not counted as work\.
+- First to last recorded activity: 23400s \(not continuous work time\)
+
+## Code quality
+
+- Open findings: 0 → 0 on lab\. 2026\-12\-23T11:09:31\.556Z \(9e7b0c8d8a0e95b3f2b3116474df50959b27f4c4\) → 2026\-12\-23T17:32:52\.006Z \(9e7b0c8d8a0e95b3f2b3116474df50959b27f4c4\)\. Observed repository revisions, not proof of resolution\.
+
+## Candidate evidence
+
+- No candidate evidence recorded\.
+
+## Latest open findings
+
+- None in latest scan\.
+
+## Failures and recovery
+
+- No incidents recorded\.
+
+## Timeline (UTC)
+
+- 2026\-12\-23T11:09:26\.294Z · scout · monitor\.authorized
+- 2026\-12\-23T11:09:26\.304Z · scout · monitor\.started
+- 2026\-12\-23T11:09:31\.505Z · scout · crew\.handoff
+- 2026\-12\-23T11:09:31\.513Z · repair · crew\.handoff
+- 2026\-12\-23T11:09:31\.519Z · guardian · crew\.handoff
+- 2026\-12\-23T11:09:31\.527Z · analyst · crew\.handoff
+- 2026\-12\-23T11:09:31\.556Z · scout · monitor\.completed
+- 2026\-12\-23T11:19:31\.575Z · scout · monitor\.started
+- 2026\-12\-23T11:19:37\.269Z · scout · crew\.handoff
+- 2026\-12\-23T11:19:37\.278Z · repair · crew\.handoff
+- 2026\-12\-23T11:19:37\.289Z · guardian · crew\.handoff
+- 2026\-12\-23T11:19:37\.298Z · analyst · crew\.handoff
+- 2026\-12\-23T11:19:37\.333Z · scout · monitor\.completed
+- 2026\-12\-23T11:29:37\.349Z · scout · monitor\.started
+- 2026\-12\-23T11:29:43\.067Z · scout · crew\.handoff
+- 2026\-12\-23T11:29:43\.077Z · repair · crew\.handoff
+- 2026\-12\-23T11:29:43\.084Z · guardian · crew\.handoff
+- 2026\-12\-23T11:29:43\.093Z · analyst · crew\.handoff
+- 2026\-12\-23T11:29:43\.127Z · scout · monitor\.completed
+- 2026\-12\-23T11:39:43\.140Z · scout · monitor\.started
+- 2026\-12\-23T11:39:48\.418Z · scout · crew\.handoff
+- 2026\-12\-23T11:39:48\.428Z · repair · crew\.handoff
+- 2026\-12\-23T11:39:48\.437Z · guardian · crew\.handoff
+- 2026\-12\-23T11:39:48\.445Z · analyst · crew\.handoff
+- 2026\-12\-23T11:39:48\.492Z · scout · monitor\.completed
+- 2026\-12\-23T11:49:48\.506Z · scout · monitor\.started
+- 2026\-12\-23T11:49:53\.342Z · scout · crew\.handoff
+- 2026\-12\-23T11:49:53\.352Z · repair · crew\.handoff
+- 2026\-12\-23T11:49:53\.361Z · guardian · crew\.handoff
+- 2026\-12\-23T11:49:53\.370Z · analyst · crew\.handoff
+- 2026\-12\-23T11:49:53\.411Z · scout · monitor\.completed
+- 2026\-12\-23T11:59:53\.429Z · scout · monitor\.started
+- 2026\-12\-23T11:59:58\.335Z · scout · crew\.handoff
+- 2026\-12\-23T11:59:58\.344Z · repair · crew\.handoff
+- 2026\-12\-23T11:59:58\.351Z · guardian · crew\.handoff
+- 2026\-12\-23T11:59:58\.360Z · analyst · crew\.handoff
+- 2026\-12\-23T11:59:58\.398Z · scout · monitor\.completed
+- 2026\-12\-23T12:09:58\.419Z · scout · monitor\.started
+- 2026\-12\-23T12:10:03\.526Z · scout · crew\.handoff
+- 2026\-12\-23T12:10:03\.534Z · repair · crew\.handoff
+- 2026\-12\-23T12:10:03\.542Z · guardian · crew\.handoff
+- 2026\-12\-23T12:10:03\.548Z · analyst · crew\.handoff
+- 2026\-12\-23T12:10:03\.586Z · scout · monitor\.completed
+- 2026\-12\-23T12:20:03\.610Z · scout · monitor\.started
+- 2026\-12\-23T12:20:08\.705Z · scout · crew\.handoff
+- 2026\-12\-23T12:20:08\.716Z · repair · crew\.handoff
+- 2026\-12\-23T12:20:08\.726Z · guardian · crew\.handoff
+- 2026\-12\-23T12:20:08\.734Z · analyst · crew\.handoff
+- 2026\-12\-23T12:20:08\.775Z · scout · monitor\.completed
+- 2026\-12\-23T12:30:08\.791Z · scout · monitor\.started
+- 2026\-12\-23T12:30:13\.904Z · scout · crew\.handoff
+- 2026\-12\-23T12:30:13\.913Z · repair · crew\.handoff
+- 2026\-12\-23T12:30:13\.922Z · guardian · crew\.handoff
+- 2026\-12\-23T12:30:13\.930Z · analyst · crew\.handoff
+- 2026\-12\-23T12:30:13\.979Z · scout · monitor\.completed
+- 2026\-12\-23T12:40:13\.993Z · scout · monitor\.started
+- 2026\-12\-23T12:40:18\.924Z · scout · crew\.handoff
+- 2026\-12\-23T12:40:18\.932Z · repair · crew\.handoff
+- 2026\-12\-23T12:40:18\.941Z · guardian · crew\.handoff
+- 2026\-12\-23T12:40:18\.948Z · analyst · crew\.handoff
+- 2026\-12\-23T12:40:18\.992Z · scout · monitor\.completed
+- 2026\-12\-23T12:50:19\.073Z · scout · monitor\.started
+- 2026\-12\-23T12:50:23\.965Z · scout · crew\.handoff
+- 2026\-12\-23T12:50:23\.974Z · repair · crew\.handoff
+- 2026\-12\-23T12:50:23\.981Z · guardian · crew\.handoff
+- 2026\-12\-23T12:50:23\.986Z · analyst · crew\.handoff
+- 2026\-12\-23T12:50:24\.012Z · scout · monitor\.completed
+- 2026\-12\-23T13:00:24\.045Z · scout · monitor\.started
+- 2026\-12\-23T13:00:29\.369Z · scout · crew\.handoff
+- 2026\-12\-23T13:00:29\.379Z · repair · crew\.handoff
+- 2026\-12\-23T13:00:29\.387Z · guardian · crew\.handoff
+- 2026\-12\-23T13:00:29\.395Z · analyst · crew\.handoff
+- 2026\-12\-23T13:00:29\.430Z · scout · monitor\.completed
+- 2026\-12\-23T13:10:29\.450Z · scout · monitor\.started
+- 2026\-12\-23T13:10:34\.457Z · scout · crew\.handoff
+- 2026\-12\-23T13:10:34\.467Z · repair · crew\.handoff
+- 2026\-12\-23T13:10:34\.473Z · guardian · crew\.handoff
+- 2026\-12\-23T13:10:34\.482Z · analyst · crew\.handoff
+- 2026\-12\-23T13:10:34\.530Z · scout · monitor\.completed
+- 2026\-12\-23T13:20:34\.549Z · scout · monitor\.started
+- 2026\-12\-23T13:20:40\.447Z · scout · crew\.handoff
+- 2026\-12\-23T13:20:40\.456Z · repair · crew\.handoff
+- 2026\-12\-23T13:20:40\.465Z · guardian · crew\.handoff
+- 2026\-12\-23T13:20:40\.476Z · analyst · crew\.handoff
+- 2026\-12\-23T13:20:40\.546Z · scout · monitor\.completed
+- 2026\-12\-23T13:30:40\.569Z · scout · monitor\.started
+- 2026\-12\-23T13:30:45\.485Z · scout · crew\.handoff
+- 2026\-12\-23T13:30:45\.492Z · repair · crew\.handoff
+- 2026\-12\-23T13:30:45\.499Z · guardian · crew\.handoff
+- 2026\-12\-23T13:30:45\.510Z · analyst · crew\.handoff
+- 2026\-12\-23T13:30:45\.574Z · scout · monitor\.completed
+- 2026\-12\-23T13:40:45\.595Z · scout · monitor\.started
+- 2026\-12\-23T13:40:50\.842Z · scout · crew\.handoff
+- 2026\-12\-23T13:40:50\.849Z · repair · crew\.handoff
+- 2026\-12\-23T13:40:50\.857Z · guardian · crew\.handoff
+- 2026\-12\-23T13:40:50\.866Z · analyst · crew\.handoff
+- 2026\-12\-23T13:40:50\.925Z · scout · monitor\.completed
+- 2026\-12\-23T13:50:50\.941Z · scout · monitor\.started
+- 2026\-12\-23T13:50:55\.831Z · scout · crew\.handoff
+- 2026\-12\-23T13:50:55\.850Z · repair · crew\.handoff
+- 2026\-12\-23T13:50:55\.859Z · guardian · crew\.handoff
+- 2026\-12\-23T13:50:55\.870Z · analyst · crew\.handoff
+- 2026\-12\-23T13:50:55\.924Z · scout · monitor\.completed
+- 2026\-12\-23T14:00:55\.939Z · scout · monitor\.started
+- 2026\-12\-23T14:01:01\.220Z · scout · crew\.handoff
+- 2026\-12\-23T14:01:01\.229Z · repair · crew\.handoff
+- 2026\-12\-23T14:01:01\.236Z · guardian · crew\.handoff
+- 2026\-12\-23T14:01:01\.243Z · analyst · crew\.handoff
+- 2026\-12\-23T14:01:01\.269Z · scout · monitor\.completed
+- 2026\-12\-23T14:11:01\.284Z · scout · monitor\.started
+- 2026\-12\-23T14:11:07\.191Z · scout · crew\.handoff
+- 2026\-12\-23T14:11:07\.200Z · repair · crew\.handoff
+- 2026\-12\-23T14:11:07\.210Z · guardian · crew\.handoff
+- 2026\-12\-23T14:11:07\.221Z · analyst · crew\.handoff
+- 2026\-12\-23T14:11:07\.250Z · scout · monitor\.completed
+- 2026\-12\-23T14:21:07\.265Z · scout · monitor\.started
+- 2026\-12\-23T14:21:12\.456Z · scout · crew\.handoff
+- 2026\-12\-23T14:21:12\.465Z · repair · crew\.handoff
+- 2026\-12\-23T14:21:12\.473Z · guardian · crew\.handoff
+- 2026\-12\-23T14:21:12\.482Z · analyst · crew\.handoff
+- 2026\-12\-23T14:21:12\.520Z · scout · monitor\.completed
+- 2026\-12\-23T14:31:12\.537Z · scout · monitor\.started
+- 2026\-12\-23T14:31:18\.016Z · scout · crew\.handoff
+- 2026\-12\-23T14:31:18\.026Z · repair · crew\.handoff
+- 2026\-12\-23T14:31:18\.035Z · guardian · crew\.handoff
+- 2026\-12\-23T14:31:18\.043Z · analyst · crew\.handoff
+- 2026\-12\-23T14:31:18\.072Z · scout · monitor\.completed
+- 2026\-12\-23T14:41:18\.095Z · scout · monitor\.started
+- 2026\-12\-23T14:41:23\.186Z · scout · crew\.handoff
+- 2026\-12\-23T14:41:23\.195Z · repair · crew\.handoff
+- 2026\-12\-23T14:41:23\.203Z · guardian · crew\.handoff
+- 2026\-12\-23T14:41:23\.211Z · analyst · crew\.handoff
+- 2026\-12\-23T14:41:23\.238Z · scout · monitor\.completed
+- 2026\-12\-23T14:51:23\.276Z · scout · monitor\.started
+- 2026\-12\-23T14:51:28\.442Z · scout · crew\.handoff
+- 2026\-12\-23T14:51:28\.450Z · repair · crew\.handoff
+- 2026\-12\-23T14:51:28\.458Z · guardian · crew\.handoff
+- 2026\-12\-23T14:51:28\.465Z · analyst · crew\.handoff
+- 2026\-12\-23T14:51:28\.524Z · scout · monitor\.completed
+- 2026\-12\-23T15:01:28\.555Z · scout · monitor\.started
+- 2026\-12\-23T15:01:33\.896Z · scout · crew\.handoff
+- 2026\-12\-23T15:01:33\.906Z · repair · crew\.handoff
+- 2026\-12\-23T15:01:33\.914Z · guardian · crew\.handoff
+- 2026\-12\-23T15:01:33\.920Z · analyst · crew\.handoff
+- 2026\-12\-23T15:01:33\.984Z · scout · monitor\.completed
+- 2026\-12\-23T15:11:34\.006Z · scout · monitor\.started
+- 2026\-12\-23T15:11:38\.652Z · scout · crew\.handoff
+- 2026\-12\-23T15:11:38\.660Z · repair · crew\.handoff
+- 2026\-12\-23T15:11:38\.668Z · guardian · crew\.handoff
+- 2026\-12\-23T15:11:38\.676Z · analyst · crew\.handoff
+- 2026\-12\-23T15:11:38\.700Z · scout · monitor\.completed
+- 2026\-12\-23T15:21:38\.721Z · scout · monitor\.started
+- 2026\-12\-23T15:21:43\.362Z · scout · crew\.handoff
+- 2026\-12\-23T15:21:43\.372Z · repair · crew\.handoff
+- 2026\-12\-23T15:21:43\.381Z · guardian · crew\.handoff
+- 2026\-12\-23T15:21:43\.389Z · analyst · crew\.handoff
+- 2026\-12\-23T15:21:43\.417Z · scout · monitor\.completed
+- 2026\-12\-23T15:31:43\.448Z · scout · monitor\.started
+- 2026\-12\-23T15:31:48\.687Z · scout · crew\.handoff
+- 2026\-12\-23T15:31:48\.695Z · repair · crew\.handoff
+- 2026\-12\-23T15:31:48\.702Z · guardian · crew\.handoff
+- 2026\-12\-23T15:31:48\.710Z · analyst · crew\.handoff
+- 2026\-12\-23T15:31:48\.765Z · scout · monitor\.completed
+- 2026\-12\-23T15:41:48\.786Z · scout · monitor\.started
+- 2026\-12\-23T15:41:54\.093Z · scout · crew\.handoff
+- 2026\-12\-23T15:41:54\.107Z · repair · crew\.handoff
+- 2026\-12\-23T15:41:54\.115Z · guardian · crew\.handoff
+- 2026\-12\-23T15:41:54\.122Z · analyst · crew\.handoff
+- 2026\-12\-23T15:41:54\.180Z · scout · monitor\.completed
+- 2026\-12\-23T15:51:54\.202Z · scout · monitor\.started
+- 2026\-12\-23T15:51:59\.746Z · scout · crew\.handoff
+- 2026\-12\-23T15:51:59\.753Z · repair · crew\.handoff
+- 2026\-12\-23T15:51:59\.761Z · guardian · crew\.handoff
+- 2026\-12\-23T15:51:59\.769Z · analyst · crew\.handoff
+- 2026\-12\-23T15:51:59\.804Z · scout · monitor\.completed
+- 2026\-12\-23T16:01:59\.832Z · scout · monitor\.started
+- 2026\-12\-23T16:02:05\.413Z · scout · crew\.handoff
+- 2026\-12\-23T16:02:05\.421Z · repair · crew\.handoff
+- 2026\-12\-23T16:02:05\.430Z · guardian · crew\.handoff
+- 2026\-12\-23T16:02:05\.438Z · analyst · crew\.handoff
+- 2026\-12\-23T16:02:05\.464Z · scout · monitor\.completed
+- 2026\-12\-23T16:12:05\.484Z · scout · monitor\.started
+- 2026\-12\-23T16:12:10\.714Z · scout · crew\.handoff
+- 2026\-12\-23T16:12:10\.723Z · repair · crew\.handoff
+- 2026\-12\-23T16:12:10\.733Z · guardian · crew\.handoff
+- 2026\-12\-23T16:12:10\.741Z · analyst · crew\.handoff
+- 2026\-12\-23T16:12:10\.773Z · scout · monitor\.completed
+- 2026\-12\-23T16:22:10\.792Z · scout · monitor\.started
+- 2026\-12\-23T16:22:15\.932Z · scout · crew\.handoff
+- 2026\-12\-23T16:22:15\.941Z · repair · crew\.handoff
+- 2026\-12\-23T16:22:15\.947Z · guardian · crew\.handoff
+- 2026\-12\-23T16:22:15\.956Z · analyst · crew\.handoff
+- 2026\-12\-23T16:22:15\.989Z · scout · monitor\.completed
+- 2026\-12\-23T16:32:16\.008Z · scout · monitor\.started
+- 2026\-12\-23T16:32:21\.629Z · scout · crew\.handoff
+- 2026\-12\-23T16:32:21\.637Z · repair · crew\.handoff
+- 2026\-12\-23T16:32:21\.645Z · guardian · crew\.handoff
+- 2026\-12\-23T16:32:21\.663Z · analyst · crew\.handoff
+- 2026\-12\-23T16:32:21\.730Z · scout · monitor\.completed
+- 2026\-12\-23T16:42:21\.747Z · scout · monitor\.started
+- 2026\-12\-23T16:42:26\.700Z · scout · crew\.handoff
+- 2026\-12\-23T16:42:26\.709Z · repair · crew\.handoff
+- 2026\-12\-23T16:42:26\.717Z · guardian · crew\.handoff
+- 2026\-12\-23T16:42:26\.725Z · analyst · crew\.handoff
+- 2026\-12\-23T16:42:26\.807Z · scout · monitor\.completed
+- 2026\-12\-23T16:52:26\.828Z · scout · monitor\.started
+- 2026\-12\-23T16:52:32\.265Z · scout · crew\.handoff
+- 2026\-12\-23T16:52:32\.274Z · repair · crew\.handoff
+- 2026\-12\-23T16:52:32\.281Z · guardian · crew\.handoff
+- 2026\-12\-23T16:52:32\.289Z · analyst · crew\.handoff
+- 2026\-12\-23T16:52:32\.317Z · scout · monitor\.completed
+- 2026\-12\-23T17:02:32\.340Z · scout · monitor\.started
+- 2026\-12\-23T17:02:37\.253Z · scout · crew\.handoff
+- 2026\-12\-23T17:02:37\.262Z · repair · crew\.handoff
+- 2026\-12\-23T17:02:37\.270Z · guardian · crew\.handoff
+- 2026\-12\-23T17:02:37\.278Z · analyst · crew\.handoff
+- 2026\-12\-23T17:02:37\.359Z · scout · monitor\.completed
+- 2026\-12\-23T17:12:37\.382Z · scout · monitor\.started
+- 2026\-12\-23T17:12:42\.443Z · scout · crew\.handoff
+- 2026\-12\-23T17:12:42\.452Z · repair · crew\.handoff
+- 2026\-12\-23T17:12:42\.460Z · guardian · crew\.handoff
+- 2026\-12\-23T17:12:42\.468Z · analyst · crew\.handoff
+- 2026\-12\-23T17:12:42\.497Z · scout · monitor\.completed
+- 2026\-12\-23T17:22:42\.520Z · scout · monitor\.started
+- 2026\-12\-23T17:22:47\.306Z · scout · crew\.handoff
+- 2026\-12\-23T17:22:47\.314Z · repair · crew\.handoff
+- 2026\-12\-23T17:22:47\.322Z · guardian · crew\.handoff
+- 2026\-12\-23T17:22:47\.331Z · analyst · crew\.handoff
+- 2026\-12\-23T17:22:47\.360Z · scout · monitor\.completed
+- 2026\-12\-23T17:32:47\.384Z · scout · monitor\.started
+- 2026\-12\-23T17:32:51\.956Z · scout · crew\.handoff
+- 2026\-12\-23T17:32:51\.965Z · repair · crew\.handoff
+- 2026\-12\-23T17:32:51\.973Z · guardian · crew\.handoff
+- 2026\-12\-23T17:32:51\.980Z · analyst · crew\.handoff
+- 2026\-12\-23T17:32:52\.007Z · scout · monitor\.completed
+- 2026\-12\-23T17:39:26\.297Z · scout · monitor\.stopped
